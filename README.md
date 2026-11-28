@@ -2,7 +2,7 @@
 
 郑州大学《自然语言处理》课程设计（选题 16）：**中文金融情感分析**，基于 CCL 2026 MapFinBen / MapFinSA 中文子集，完成传统机器学习基线、中文 BERT、金融领域预训练 BERT 与 Focal Loss 的对照消融实验，并附带 Gradio 推理 Demo、评测/绘图脚本与课程设计报告。
 
-> **当前状态：M0（数据、划分、环境）已完成。** 训练、评测、报告和 Demo 将在 M0 数据卡确认后继续。
+> **当前状态：M1（评测骨架 + SVM 基线）已完成。** 数据、划分、环境与 SVM dev 结果已可复现；BERT/FinBERT/Focal 训练与最终 test 评估尚未开始。
 
 ## 1. 任务与数据（重要说明）
 
@@ -57,7 +57,20 @@ data/data_card.json / data_card.md
 - 近重复：3,643 组，最大组 6 条，13 个多成员组；已确认没有组跨 split。
 - 测试：`python -m pytest tests/test_data.py -q` → **6 passed**。
 
-## 4. 计划中的实验（4 组，标准版）
+## 4. M1：评测骨架 + SVM 基线
+
+```powershell
+python scripts/train_svm.py --config configs/svm.yaml --seeds 42 43 44 --tune-seed 42 --force
+python scripts/make_figures.py --seed 42
+```
+
+M1 只读 train/dev，**没有读取 test**；最终 test 评估留到 M3。
+
+SVM 调参结果（dev Macro-F1）：char n-gram 明显优于 jieba 词 n-gram；最佳配置为 `char(1,4)`、`C=1.0`、`class_weight=None`。三个 seeds 的 dev Macro-F1 约 0.550–0.565，Accuracy 约 0.646–0.657；主要错误是**中性类召回极低**（seed 42：Recall 0.139，F1 0.225），这是后续 BERT/FinBERT/Focal Loss 需要重点解释的现象。
+
+![SVM dev 混淆矩阵](report/figures/03_svm_dev_confusion_matrix.png)
+
+## 5. 计划中的实验（4 组，标准版）
 
 | 组 | 模型 | 目的 |
 |---|---|---|
@@ -70,7 +83,7 @@ data/data_card.json / data_card.md
 - 3 个随机种子：42 / 43 / 44；报告 mean±std、bootstrap 95% CI、McNemar。
 - test 只在全部调参结束后评一次，并由 `TEST_LOCK.json` 防重复评估。
 
-## 5. 目录结构
+## 6. 目录结构
 
 ```text
 configs/        YAML 配置（base/svm/bert_ce/finbert_ce/finbert_focal/demo）
@@ -83,17 +96,17 @@ demo.py         Gradio 单文件推理入口
 report/         课程设计报告、图表、6 份个人论文模板/分工
 ```
 
-## 6. 课程要求对齐
+## 7. 课程要求对齐
 
 - 课程文档要求每组不超过 5 人；本项目按用户确认的 **6 人已获批准** 执行，分工与个人贡献会写入 `report/分工与贡献.md`。
 - 课程要求每人提交一篇按《郑州大学学报（工学版）》模板排版的 PDF 论文；本项目提供 1 份小组 Markdown 报告 + 6 份个人论文模板/共享结果，个人论文由成员独立撰写。
 - 课程要求保存预测文件与评价结果；评测脚本会输出 `test_predictions.csv`、`metrics.json`、混淆矩阵和日志。
 
-## 7. 引用
+## 8. 引用
 
 - MapFinBen / CroFinSA 数据集仓库：<https://github.com/HgITSE/MapFinBen>
 - 具体论文引用在报告 `references` 中补齐；使用数据前请遵守仓库许可与 CCL 评测规范。
 
-## 8. 免责声明
+## 9. 免责声明
 
 本项目仅用于课程设计与学术研究，不构成任何投资建议。论坛文本可能包含冒犯性内容，Demo 仅做情感分类演示。

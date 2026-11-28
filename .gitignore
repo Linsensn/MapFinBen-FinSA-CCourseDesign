@@ -9,6 +9,7 @@ __pycache__/
 .mypy_cache/
 .ruff_cache/
 .ipynb_checkpoints/
+jieba.cache
 
 # Data: raw and generated files are reproducible; keep data/README.md,
 # data/download.py, data/data_card.* and data/splits/ under version control.

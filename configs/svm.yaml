@@ -1,0 +1,24 @@
+# SVM + TF-IDF baseline.  Hyperparameters are selected on dev only.
+seeds: [42, 43, 44]
+tuning_seed: 42
+
+features:
+  char:
+    analyzer: char
+    ngram_range: [1, 4]
+    min_df: 1
+    max_features: 200000
+  word:
+    analyzer: word
+    ngram_range: [1, 2]
+    min_df: 1
+    max_features: 200000
+
+classifier:
+  C: [0.1, 1.0, 10.0]
+  class_weight: [null, balanced]
+
+calibration:
+  method: sigmoid
+  cv: 3
+  max_iter: 10000
