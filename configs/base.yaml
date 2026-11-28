@@ -1,0 +1,52 @@
+# Shared project configuration.  Experiment-specific files inherit these values.
+project:
+  name: MapFinBen-FinSA-CCourseDesign
+  task: chinese_financial_sentiment_3class
+  seed: 42
+  seeds: [42, 43, 44]
+
+paths:
+  data_dir: data
+  raw_dir: data/raw
+  processed_dir: data/processed
+  split_manifest: data/splits/zh_group_split_seed42.json
+  outputs_dir: outputs
+  models_dir: models
+  report_dir: report
+
+data:
+  text_col: text
+  label_col: label_id
+  labels:
+    0: 消极
+    1: 中性
+    2: 积极
+  max_len: 96
+
+split:
+  protocol: local_grouped_stratified
+  train_ratio: 0.70
+  dev_ratio: 0.15
+  test_ratio: 0.15
+  near_dup_threshold: 0.8
+  near_dup_max_len_diff: 8
+
+evaluation:
+  primary_metric: macro_f1
+  metrics: [accuracy, macro_f1, weighted_f1, mcc, balanced_accuracy]
+  bootstrap_n: 1000
+  bootstrap_seed: 42
+
+training:
+  # ②③④ share this recipe; ④ changes only the loss function.
+  batch_size: 32
+  learning_rate_candidates: [2.0e-5, 3.0e-5, 5.0e-5]
+  num_epochs_candidates: [3, 4, 5]
+  warmup_ratio: 0.1
+  weight_decay: 0.01
+  max_grad_norm: 1.0
+  early_stopping_patience: 2
+
+models:
+  bert_base: bert-base-chinese
+  finbert_chinese: Langboat/mengzi-bert-base-fin

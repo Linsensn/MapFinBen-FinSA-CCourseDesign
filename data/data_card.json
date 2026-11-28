@@ -1,0 +1,206 @@
+{
+  "generated_at_utc": "2026-11-28T14:32:23+00:00",
+  "dataset": "CCL 2026 MapFinBen / MapFinSA (CroFinSA) Chinese subset",
+  "source_url": "https://github.com/HgITSE/MapFinBen/tree/main/data/MapFinSA",
+  "license": "MIT (MapFinBen repository); cite the dataset paper and repo",
+  "raw_files": {
+    "MapFinSA_train.json": {
+      "source_split": "train",
+      "sha256": "29201e3f62494e6575c66ada4318866cbc72100eb42773b322e91d8ef94d90d5",
+      "rows": 19464
+    },
+    "MapFinSA_valid.json": {
+      "source_split": "valid",
+      "sha256": "9921892e7dc8fe1dc2ffc78f54e0092ce0155f3d17eb0c90c1df5656a82cfa24",
+      "rows": 1200
+    }
+  },
+  "raw_language_distribution": {
+    "el": 2248,
+    "ja": 3008,
+    "latin": 11713,
+    "other": 7,
+    "zh": 3688
+  },
+  "chinese_filter": {
+    "rule": "has at least one Han character; no kana, Greek, or Hangul; empty rows dropped",
+    "kept": 3688,
+    "final_after_dedup": 3675,
+    "exact_duplicates_removed": 6,
+    "conflicting_label_groups_dropped": 3,
+    "conflicting_label_rows_dropped": 7
+  },
+  "label_definition": {
+    "消极": 0,
+    "中性": 1,
+    "积极": 2
+  },
+  "label_distribution": {
+    "消极": 1401,
+    "中性": 822,
+    "积极": 1452
+  },
+  "split": {
+    "protocol": "local grouped stratified split; official test is not public",
+    "seed": 42,
+    "ratios": {
+      "train": 0.7,
+      "dev": 0.15,
+      "test": 0.15
+    },
+    "near_duplicate_threshold": 0.8,
+    "near_duplicate_max_len_diff": 8,
+    "counts": {
+      "train": {
+        "total": 2574,
+        "share": 0.7004,
+        "消极": 981,
+        "中性": 577,
+        "积极": 1016
+      },
+      "dev": {
+        "total": 551,
+        "share": 0.1499,
+        "消极": 210,
+        "中性": 122,
+        "积极": 219
+      },
+      "test": {
+        "total": 550,
+        "share": 0.1497,
+        "消极": 210,
+        "中性": 123,
+        "积极": 217
+      }
+    },
+    "manifest": "data/splits/zh_group_split_seed42.json"
+  },
+  "length": {
+    "overall": {
+      "n": 3675,
+      "mean": 17.9,
+      "median": 16.0,
+      "min": 1,
+      "max": 65,
+      "p90": 31,
+      "p95": 42
+    },
+    "by_split": {
+      "train": {
+        "n": 2574,
+        "mean": 18.11,
+        "median": 16.0,
+        "min": 2,
+        "max": 64,
+        "p90": 32,
+        "p95": 42
+      },
+      "dev": {
+        "n": 551,
+        "mean": 17.82,
+        "median": 16.0,
+        "min": 1,
+        "max": 61,
+        "p90": 30,
+        "p95": 41
+      },
+      "test": {
+        "n": 550,
+        "mean": 17.01,
+        "median": 15.0,
+        "min": 2,
+        "max": 65,
+        "p90": 28,
+        "p95": 36
+      }
+    }
+  },
+  "near_duplicates": {
+    "n_groups": 3643,
+    "n_rows": 3675,
+    "max_group_size": 6,
+    "n_groups_gt1": 13,
+    "n_mixed_label_groups": 7,
+    "largest_groups": [
+      {
+        "group_id": "g000263",
+        "size": 6,
+        "label": "积极",
+        "mixed_labels": false,
+        "example": "香溢融通(600830)融资融券信息(03-26)"
+      },
+      {
+        "group_id": "g001295",
+        "size": 5,
+        "label": "积极",
+        "mixed_labels": true,
+        "example": "香溢融通(600830)融资融券信息(12-07)"
+      },
+      {
+        "group_id": "g001001",
+        "size": 5,
+        "label": "积极",
+        "mixed_labels": true,
+        "example": "香溢融通(600830)融资融券信息(08-18)"
+      },
+      {
+        "group_id": "g000062",
+        "size": 4,
+        "label": "积极",
+        "mixed_labels": true,
+        "example": "香溢融通(600830)融资融券信息(06-30)"
+      },
+      {
+        "group_id": "g000915",
+        "size": 4,
+        "label": "积极",
+        "mixed_labels": false,
+        "example": "香溢融通(600830)融资融券信息(07-16)"
+      },
+      {
+        "group_id": "g000502",
+        "size": 4,
+        "label": "积极",
+        "mixed_labels": true,
+        "example": "香溢融通(600830)融资融券信息(01-14)"
+      },
+      {
+        "group_id": "g000039",
+        "size": 3,
+        "label": "积极",
+        "mixed_labels": false,
+        "example": "香溢融通(600830)融资融券信息(11-11)"
+      },
+      {
+        "group_id": "g000085",
+        "size": 3,
+        "label": "积极",
+        "mixed_labels": true,
+        "example": "香溢融通(600830)融资融券信息(05-20)"
+      },
+      {
+        "group_id": "g001060",
+        "size": 3,
+        "label": "积极",
+        "mixed_labels": true,
+        "example": "香溢融通(600830)融资融券信息(09-11)"
+      },
+      {
+        "group_id": "g000912",
+        "size": 2,
+        "label": "中性",
+        "mixed_labels": true,
+        "example": "香溢融通(600830)融资融券信息(10-26)"
+      }
+    ]
+  },
+  "known_issues": [
+    "官方 test（1,200 条）未公开；本项目使用本地划分，不与 CCL 2026 榜单直接比较。",
+    "中文子集是股吧/论坛短文本，不是财报或金融新闻长文本。",
+    "中性类约占 22.4%，是少数类（minority），不是多数类；报告不能写“中性占绝大多数”。",
+    "标签来自公开数据，可能含标注噪声；错例分析必须区分标签噪声与模型错误。",
+    "近重复模板帖已按组划分，完全重复已删除；仍可能存在语义近重复。",
+    "完全重复且标签冲突的组已整组删除，避免任意保留某一个标签。",
+    "本地划分只用于课程设计，不能直接与官方 leaderboard 比较。"
+  ]
+}

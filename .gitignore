@@ -1,0 +1,35 @@
+# Local virtual environment and tooling caches
+.venv/
+.tmp/
+.acl-recovery/
+.analysis/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.ipynb_checkpoints/
+
+# Data: raw and generated files are reproducible; keep data/README.md,
+# data/download.py, data/data_card.* and data/splits/ under version control.
+data/raw/
+data/processed/
+data/stats/
+
+# Model weights and Hugging Face cache
+models/
+hf_cache/
+.cache/
+
+# Experiment artifacts: checkpoints, logs, predictions
+outputs/
+
+# Local environment files
+.env
+*.local
+
+# OS/editor noise
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
