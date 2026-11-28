@@ -1,4 +1,6 @@
-"""Small shared utilities: seeds, JSON, paths, timestamps, git metadata."""
+# -*- coding: utf-8 -*-
+# 本文件：放一些通用小函数，包括随机种子、JSON 读写、目录创建和 git 版本号。
+# 说明：训练脚本用 set_seed 固定随机性，用 json_dump 保存结果。
 
 from __future__ import annotations
 
@@ -27,7 +29,8 @@ def set_seed(seed: int) -> None:
         torch.backends.cudnn.deterministic = True
         torch.backends.cudnn.benchmark = False
         os.environ.setdefault("CUBLAS_WORKSPACE_CONFIG", ":4096:8")
-    except Exception:  # torch is optional for data-only scripts
+    except Exception:
+        # 只跑数据脚本时没有 torch，也不影响
         pass
 
 
@@ -61,8 +64,9 @@ def git_commit(short: bool = True) -> str:
 
 
 def assert_under(path: str | Path, parent: str | Path) -> Path:
+    # 删除输出目录前先确认它确实在 results 下面
     path = Path(path).resolve()
     parent = Path(parent).resolve()
     if path != parent and parent not in path.parents:
-        raise ValueError(f"refusing to touch path outside {parent}: {path}")
+        raise ValueError(f"拒绝操作目录外的路径：{parent} -> {path}")
     return path

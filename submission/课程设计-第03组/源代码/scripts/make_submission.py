@@ -1,14 +1,7 @@
-"""Assemble the course submission folder in the required structure.
-
-Run at M4 after the final results exist:
-    python scripts/make_submission.py
-
-The generated package is:
-    课程设计-第03组/
-      源代码/{README.md,requirements.txt,data/,src/,configs/,results/,scripts/,tests/}
-      课程设计-第03组-汇报PPT.pptx
-      课程设计-第03组-成员贡献记录.xlsx
-"""
+# -*- coding: utf-8 -*-
+# 本文件：按课程要求组装“课程设计-第03组”提交包。
+# 运行：python scripts/make_submission.py
+# 说明：源代码、结果、PPT 和成员贡献记录都会复制到 submission/课程设计-第03组。
 
 from __future__ import annotations
 
@@ -71,14 +64,14 @@ def main() -> int:
     copy_tree("scripts")
     copy_tree("tests")
 
-    # Results: metrics, predictions, figures, logs; model weights are excluded.
+    # 结果只复制指标、预测、图和日志，模型权重复制时排除
     copy_tree("results")
     if (REPO_ROOT / "report" / "figures").exists():
         copy_tree("report/figures", "results/figures")
     if (REPO_ROOT / "report" / "tables").exists():
         copy_tree("report/tables", "results/tables")
 
-    # Root-level deliverables are already in DEST; verify them.
+    # 根目录的 PPT 和 XLSX 已生成，这里只检查是否存在
     for name in ["课程设计-第03组-汇报PPT.pptx", "课程设计-第03组-成员贡献记录.xlsx"]:
         p = DEST / name
         print(f"[{'ok' if p.exists() else 'missing'}] {p.relative_to(DEST)}")

@@ -1,13 +1,6 @@
-"""Download the public MapFinSA train/valid files and verify their SHA-256.
-
-The official test split is not published in the MapFinBen repository at the
-time of this course project.  This script therefore downloads only the two
-public files and never fabricates a test set.
-
-Usage:
-    python data/download.py
-    python data/download.py --force
-"""
+# -*- coding: utf-8 -*-
+# 本文件：下载 MapFinSA 公开的 train/valid 原始文件，并校验 SHA-256。
+# 说明：官方 test 没有公开，这里只下载两个公开文件，不生成也不伪造 test。
 
 from __future__ import annotations
 
@@ -50,14 +43,14 @@ def download_one(name: str, meta: Dict[str, str], out_dir: Path, force: bool) ->
     if out_path.exists() and not force:
         actual = sha256_file(out_path)
         if actual == expected:
-            print(f"[skip] {name}: already present, sha256 ok")
+            print(f"[跳过] {name}：文件已存在，SHA-256 正确")
             return out_path
-        print(f"[warn] {name}: hash mismatch, re-downloading")
+        print(f"[警告] {name}：SHA-256 不匹配，重新下载")
         out_path.unlink()
 
     out_dir.mkdir(parents=True, exist_ok=True)
     part_path = out_path.with_suffix(out_path.suffix + ".part")
-    print(f"[get ] {name} <- {meta['url']}")
+    print(f"[下载] {name} <- {meta['url']}")
     with requests.get(meta["url"], stream=True, timeout=120) as response:
         response.raise_for_status()
         with part_path.open("wb") as fh:
@@ -68,10 +61,10 @@ def download_one(name: str, meta: Dict[str, str], out_dir: Path, force: bool) ->
     if actual != expected:
         part_path.unlink(missing_ok=True)
         raise RuntimeError(
-            f"{name}: sha256 mismatch\nexpected {expected}\nactual   {actual}"
+            f"{name} 的 SHA-256 不匹配\n期望 {expected}\n实际 {actual}"
         )
     part_path.replace(out_path)
-    print(f"[ok  ] {name}: {out_path.stat().st_size} bytes, sha256 {actual}")
+    print(f"[完成] {name}：{out_path.stat().st_size} 字节，SHA-256 {actual}")
     return out_path
 
 
@@ -83,7 +76,7 @@ def main(argv: list[str] | None = None) -> int:
 
     for name, meta in SOURCES.items():
         download_one(name, meta, args.out_dir, args.force)
-    print("All public MapFinSA files are ready.")
+    print("MapFinSA 公开文件已准备好。")
     return 0
 
 

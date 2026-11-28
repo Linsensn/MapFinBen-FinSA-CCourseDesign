@@ -1,8 +1,6 @@
-"""One-click figures for the M1 data/SVM stage.
-
-Later milestones add transformer loss curves and the four-system comparison.
-Missing experiment outputs are skipped instead of failing the whole run.
-"""
+# -*- coding: utf-8 -*-
+# 本文件：一键生成 M1 的数据分布图和 SVM 结果图。
+# 说明：后面 M2/M3 会再加 loss 曲线和四组对比图；缺结果时跳过，不中断。
 
 from __future__ import annotations
 
@@ -30,7 +28,7 @@ from src.plots import (  # noqa: E402
 
 def _load_json(path: Path) -> dict | None:
     if not path.exists():
-        print(f"[skip] missing {path}")
+        print(f"[跳过] 找不到 {path}")
         return None
     return json.loads(path.read_text(encoding="utf-8"))
 
@@ -54,7 +52,7 @@ def main(argv: list[str] | None = None) -> int:
         print(plot_class_distribution(df, args.figures_dir / "01_dataset_class_distribution.png"))
         print(plot_length_hist(df, args.figures_dir / "02_dataset_length_hist.png"))
     else:
-        print(f"[skip] missing {data_path}")
+        print(f"[跳过] 找不到 {data_path}")
 
     svm_dir = args.results_root / "svm" / f"seed{args.seed}"
     metrics = _load_json(svm_dir / "metrics_dev.json")

@@ -1,4 +1,6 @@
-"""YAML configuration loading with a shared base file."""
+# -*- coding: utf-8 -*-
+# 本文件：读取 YAML 配置，并把实验配置合并到 configs/base.yaml 上。
+# 说明：路径统一以项目根目录为基准，训练脚本只拿到合并后的配置。
 
 from __future__ import annotations
 
@@ -25,12 +27,11 @@ def load_yaml(path: Path) -> dict[str, Any]:
     with path.open("r", encoding="utf-8") as fh:
         data = yaml.safe_load(fh) or {}
     if not isinstance(data, dict):
-        raise TypeError(f"{path} must contain a YAML mapping")
+        raise TypeError(f"{path} 必须是 YAML 字典")
     return data
 
 
 def load_config(path: str | Path, base_path: str | Path | None = None) -> dict[str, Any]:
-    """Load an experiment YAML on top of ``configs/base.yaml``."""
     experiment_path = Path(path)
     if not experiment_path.is_absolute():
         experiment_path = REPO_ROOT / experiment_path

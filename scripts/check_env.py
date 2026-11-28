@@ -1,4 +1,5 @@
-"""Print the project environment and fail fast if a required package is missing."""
+# -*- coding: utf-8 -*-
+# 本文件：检查项目依赖和 GPU 环境，缺包时直接报错。
 
 from __future__ import annotations
 
@@ -21,7 +22,7 @@ REQUIRED = [
     "requests",
 ]
 
-# Demo and optional word-level SVM features are installed in later milestones.
+# Demo 和词级 SVM 的依赖是可选的，后面再用
 OPTIONAL = ["gradio", "jieba"]
 
 

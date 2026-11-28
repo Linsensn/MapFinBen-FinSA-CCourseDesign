@@ -1,4 +1,6 @@
-"""Plot helpers with a Windows-friendly Chinese font fallback."""
+# -*- coding: utf-8 -*-
+# 本文件：画数据分布、混淆矩阵、调参结果等图。
+# 说明：Windows 下优先用微软雅黑，避免中文显示成方框。
 
 from __future__ import annotations
 
@@ -27,8 +29,7 @@ def setup_style() -> str:
             break
         except Exception:
             continue
-    # Set the seaborn style first: it resets font.sans-serif to Arial, which
-    # would otherwise silently drop Chinese glyphs.
+    # 先设 seaborn 风格，再改字体，否则字体可能被重置成 Arial
     sns.set_style("whitegrid")
     plt.rcParams["font.family"] = chosen
     plt.rcParams["font.sans-serif"] = [chosen, "DejaVu Sans"]

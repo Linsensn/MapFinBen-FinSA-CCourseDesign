@@ -1,3 +1,6 @@
+# -*- coding: utf-8 -*-
+# 本文件：用一个小数据集跑一遍 SVM 流程，确认能训练和预测。
+
 from __future__ import annotations
 
 import sys

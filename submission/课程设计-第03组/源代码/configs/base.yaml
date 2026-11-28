@@ -1,4 +1,4 @@
-# Shared project configuration.  Experiment-specific files inherit these values.
+# 公共配置，各实验的 yaml 会覆盖这里的字段
 project:
   name: MapFinBen-FinSA-CCourseDesign
   task: chinese_financial_sentiment_3class

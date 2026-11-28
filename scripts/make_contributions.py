@@ -1,4 +1,5 @@
-"""Create the six-member contribution workbook with three division schemes."""
+# -*- coding: utf-8 -*-
+# 本文件：生成 6 人小组的成员贡献记录，里面放 3 套分工方案。
 
 from __future__ import annotations
 

@@ -1,4 +1,6 @@
-"""Load the prepared Chinese FinSA split without ever touching test during tuning."""
+# -*- coding: utf-8 -*-
+# 本文件：读取已经清洗好的中文 FinSA 数据，并提供 train/dev 的加载接口。
+# 说明：test 默认是锁住的，只有最后的评测脚本显式传 allow_test=True 才能读。
 
 from __future__ import annotations
 
@@ -18,29 +20,24 @@ def load_split(
     processed_dir: str | Path = DEFAULT_PROCESSED,
     allow_test: bool = False,
 ) -> pd.DataFrame:
-    """Load one split and validate it.
-
-    ``test`` is guarded because the course protocol allows test evaluation only
-    after every tuning run is frozen.  Evaluation scripts must opt in explicitly.
-    """
     if split not in {"train", "dev", "test"}:
-        raise ValueError(f"unknown split: {split}")
+        raise ValueError(f"未知的 split：{split}")
     if split == "test" and not allow_test:
-        raise RuntimeError("test is locked until the final M3 evaluation stage")
+        raise RuntimeError("test 已锁定，只能在 M3 最终评测时读取")
     path = Path(processed_dir) / f"zh_{split}.csv"
     if not path.exists():
-        raise FileNotFoundError(f"missing {path}; run scripts/prepare_data.py first")
+        raise FileNotFoundError(f"找不到 {path}，请先运行 scripts/prepare_data.py")
     df = pd.read_csv(path, encoding="utf-8-sig")
     missing = REQUIRED_COLUMNS - set(df.columns)
     if missing:
-        raise ValueError(f"{path} missing columns: {sorted(missing)}")
+        raise ValueError(f"{path} 缺少列：{sorted(missing)}")
     if df.empty:
-        raise ValueError(f"{path} is empty")
+        raise ValueError(f"{path} 是空文件")
     if df["text"].isna().any():
-        raise ValueError(f"{path} contains empty text")
+        raise ValueError(f"{path} 存在空文本")
     unknown = set(df["label_id"].unique()) - {0, 1, 2}
     if unknown:
-        raise ValueError(f"{path} contains unknown label ids: {unknown}")
+        raise ValueError(f"{path} 存在未知标签：{unknown}")
     return df.reset_index(drop=True)
 
 
@@ -50,7 +47,7 @@ def load_train_dev(
     train = load_split("train", processed_dir)
     dev = load_split("dev", processed_dir)
     if set(train["split"]) != {"train"} or set(dev["split"]) != {"dev"}:
-        raise RuntimeError("split files contain unexpected split values")
+        raise RuntimeError("split 文件里的 split 列不正确")
     return train, dev
 
 

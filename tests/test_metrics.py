@@ -1,3 +1,6 @@
+# -*- coding: utf-8 -*-
+# 本文件：检查指标、bootstrap 和 McNemar 的计算是否正常。
+
 from __future__ import annotations
 
 import sys

@@ -1,4 +1,6 @@
-"""Classification metrics, bootstrap confidence intervals, and McNemar tests."""
+# -*- coding: utf-8 -*-
+# 本文件：计算三分类指标、bootstrap 置信区间和 McNemar 检验。
+# 说明：Macro-F1 是主指标，另外保存每一类的 P/R/F1 和混淆矩阵。
 
 from __future__ import annotations
 
@@ -100,7 +102,7 @@ def bootstrap_ci(
     n_boot: int = 1000,
     seed: int = 42,
 ) -> dict[str, float]:
-    """Percentile bootstrap CI over the evaluation rows."""
+    # 对评测样本做有放回抽样，取 2.5% 和 97.5% 分位数
     y_true_arr = np.asarray(y_true, dtype=int)
     y_pred_arr = np.asarray(y_pred, dtype=int)
     n = len(y_true_arr)
@@ -124,7 +126,7 @@ def mcnemar_exact(
     pred_a: Sequence[int],
     pred_b: Sequence[int],
 ) -> dict[str, Any]:
-    """Exact McNemar test for two paired classifiers."""
+    # 只统计两个模型预测不一致的样本，再做精确二项检验
     y = np.asarray(y_true, dtype=int)
     a = np.asarray(pred_a, dtype=int) == y
     b = np.asarray(pred_b, dtype=int) == y

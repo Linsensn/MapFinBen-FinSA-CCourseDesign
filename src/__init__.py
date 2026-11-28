@@ -1,3 +1,4 @@
-"""Chinese financial sentiment course project (MapFinSA subset)."""
+# -*- coding: utf-8 -*-
+# 本文件：中文金融情感分析课程设计的源码包。
 
 __version__ = "0.1.0"

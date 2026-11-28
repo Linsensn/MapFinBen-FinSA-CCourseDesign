@@ -1,8 +1,6 @@
-"""SVM + TF-IDF baseline with dev-only tuning and isolated outputs.
-
-The script reads only train/dev.  Test is explicitly guarded by
-``src.data.load_split`` and is evaluated later, once, in M3.
-"""
+# -*- coding: utf-8 -*-
+# 本文件：SVM + TF-IDF 基线，只在 dev 上调参，结果写到 results/svm。
+# 说明：test 由 src/data.py 锁住，M1 不读取；最终评测统一放到 M3。
 
 from __future__ import annotations
 
@@ -51,7 +49,7 @@ def make_vectorizer(name: str, cfg: dict[str, Any]) -> TfidfVectorizer:
         try:
             import jieba
         except ImportError as exc:  # pragma: no cover - environment-dependent
-            raise RuntimeError("word-level SVM requires jieba; install it or use char") from exc
+            raise RuntimeError("词级 SVM 需要 jieba，请先安装，或者改用字符 n-gram") from exc
         jieba.setLogLevel(logging.WARNING)
         params["tokenizer"] = jieba.lcut
         params["token_pattern"] = None
@@ -112,7 +110,7 @@ def _safe_reset_dir(path: Path, force: bool) -> None:
     target = assert_under(path, repo_path("results"))
     if target.exists():
         if not force:
-            raise FileExistsError(f"{target} exists; pass --force to overwrite")
+            raise FileExistsError(f"{target} 已存在，请加 --force 覆盖")
         shutil.rmtree(target)
     ensure_dir(target)
 
@@ -298,37 +296,37 @@ def main(argv: list[str] | None = None) -> int:
     config["tuning_seed"] = tune_seed
     set_seed(tune_seed)
 
-    outputs_root = repo_path("results", "svm")
-    ensure_dir(outputs_root)
-    tuning_dir = outputs_root / f"tuning_seed{tune_seed}"
-    log_path = outputs_root / "train_svm.log"
+    results_root = repo_path("results", "svm")
+    ensure_dir(results_root)
+    tuning_dir = results_root / f"tuning_seed{tune_seed}"
+    log_path = results_root / "train_svm.log"
     logging.basicConfig(
         level=logging.INFO,
         format="%(asctime)s %(levelname)s %(message)s",
         handlers=[logging.FileHandler(log_path, encoding="utf-8"), logging.StreamHandler(sys.stdout)],
         force=True,
     )
-    logging.info("loading train/dev from %s", repo_path("data", "processed"))
+    logging.info("从 %s 读取 train/dev", repo_path("data", "processed"))
     train, dev = load_train_dev(repo_path("data", "processed"))
-    logging.info("train=%d dev=%d; test is not loaded", len(train), len(dev))
+    logging.info("train=%d dev=%d，没有读取 test", len(train), len(dev))
 
-    # Reuse a completed tuning run unless --force is requested.
+    # 如果已有调参结果且没有 --force，就直接复用
     best_path = tuning_dir / "best_config.json"
     if best_path.exists() and not args.force:
         import json
 
         best_config = json.loads(best_path.read_text(encoding="utf-8"))
-        logging.info("reusing tuning result: %s", best_config)
+        logging.info("复用已有调参结果：%s", best_config)
     else:
         best_config, _ = run_tuning(config, train, dev, tuning_dir, force=True)
 
     summaries = []
     for seed in seeds:
-        out_dir = outputs_root / f"seed{seed}"
+        out_dir = results_root / f"seed{seed}"
         summaries.append(run_seed(config, train, dev, best_config, seed, out_dir, force=args.force))
 
     summary = pd.DataFrame(summaries)
-    summary.to_csv(outputs_root / "summary_dev.csv", index=False, encoding="utf-8-sig")
+    summary.to_csv(results_root / "summary_dev.csv", index=False, encoding="utf-8-sig")
     json_dump(
         {
             "model": "SVM+TF-IDF",
@@ -338,11 +336,11 @@ def main(argv: list[str] | None = None) -> int:
             "test_evaluated": False,
             "summary": summaries,
         },
-        outputs_root / "summary_dev.json",
+        results_root / "summary_dev.json",
     )
     print(summary.to_string(index=False))
-    print(f"\noutputs: {outputs_root}")
-    print("test has NOT been evaluated; it stays locked until M3.")
+    print(f"\n结果目录：{results_root}")
+    print("test 还没有评估，M3 之前一直锁着。")
     return 0
 
 

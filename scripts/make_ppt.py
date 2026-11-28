@@ -1,7 +1,6 @@
-"""Create a lightweight M1 progress PPT for group 03.
-
-The final M4 deck will replace the "待补" slides with the four-system results.
-"""
+# -*- coding: utf-8 -*-
+# 本文件：生成第03组 M1 阶段汇报 PPT。
+# 说明：M4 出最终结果后，把“待补”页替换成四组实验的最终表格和图。
 
 from __future__ import annotations
 
@@ -138,7 +137,7 @@ def build() -> Presentation:
     prs.slide_width = Inches(13.333)
     prs.slide_height = Inches(7.5)
 
-    # 1 cover
+    # 第 1 页：封面
     slide = prs.slides.add_slide(prs.slide_layouts[6])
     bg = slide.background.fill
     bg.solid()
@@ -170,7 +169,7 @@ def build() -> Presentation:
     r.font.name = "微软雅黑"
     add_footer(slide, 1)
 
-    # 2 task/data
+    # 第 2 页：任务与数据
     slide = prs.slides.add_slide(prs.slide_layouts[6])
     add_title_bar(slide, "任务与数据：先搞清楚“数据是什么”")
     add_bullets(
@@ -186,7 +185,7 @@ def build() -> Presentation:
     )
     add_footer(slide, 2)
 
-    # 3 data cleaning
+    # 第 3 页：数据清洗与划分
     slide = prs.slides.add_slide(prs.slide_layouts[6])
     add_title_bar(slide, "数据清洗与划分：避免近重复泄漏")
     add_bullets(
@@ -203,7 +202,7 @@ def build() -> Presentation:
     )
     add_footer(slide, 3)
 
-    # 4 design
+    # 第 4 页：四组实验设计
     slide = prs.slides.add_slide(prs.slide_layouts[6])
     add_title_bar(slide, "四组受控对照：只改一个变量")
     add_bullets(
@@ -219,7 +218,7 @@ def build() -> Presentation:
     )
     add_footer(slide, 4)
 
-    # 5 current results
+    # 第 5 页：SVM 当前结果
     add_table_slide(
         prs,
         "M1 当前结果：SVM dev 基线",
@@ -232,7 +231,7 @@ def build() -> Presentation:
         5,
     )
 
-    # 6 confusion matrix
+    # 第 6 页：混淆矩阵
     add_image_slide(
         prs,
         "SVM 的关键错误：中性类被推向两极",
@@ -241,7 +240,7 @@ def build() -> Presentation:
         6,
     )
 
-    # 7 data distribution
+    # 第 7 页：数据分布
     add_image_slide(
         prs,
         "数据分布：train/dev/test 分层一致",
@@ -250,7 +249,7 @@ def build() -> Presentation:
         7,
     )
 
-    # 8 next steps
+    # 第 8 页：下一步计划
     slide = prs.slides.add_slide(prs.slide_layouts[6])
     add_title_bar(slide, "下一步：M2 训练，M3 才碰 test")
     add_bullets(
@@ -265,7 +264,7 @@ def build() -> Presentation:
     )
     add_footer(slide, 8)
 
-    # 9 thanks
+    # 第 9 页：致谢
     slide = prs.slides.add_slide(prs.slide_layouts[6])
     bg = slide.background.fill
     bg.solid()

@@ -1,4 +1,4 @@
-# SVM + TF-IDF baseline.  Hyperparameters are selected on dev only.
+# SVM + TF-IDF 基线，超参数只在 dev 上选
 seeds: [42, 43, 44]
 tuning_seed: 42
 

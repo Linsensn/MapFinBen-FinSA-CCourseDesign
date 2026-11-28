@@ -1,10 +1,7 @@
-"""Text cleaning, Chinese filtering, near-duplicate grouping, and grouped splits.
-
-The Chinese subset of MapFinSA is short stock-forum text.  Random row-level
-splits leak near-duplicate templates (for example repeated
-"香溢融通600830融资融券信息MMDD" posts), so this module groups near-duplicates
-before splitting and never lets one group cross train/dev/test.
-"""
+# -*- coding: utf-8 -*-
+# 本文件：文本规范化、中文过滤、完全重复/近重复分组，以及按组划分 train/dev/test。
+# 说明：中文子集是股吧短文本，直接按行随机切分会让“香溢融通600830融资融券信息MMDD”
+#       这类模板帖同时出现在训练和测试里，所以先按近重复组分组，再整组划分。
 
 from __future__ import annotations
 
@@ -18,8 +15,7 @@ from typing import Iterable, Sequence
 import numpy as np
 import pandas as pd
 
-# 0=negative, 1=neutral, 2=positive.  The order is ordinal and is used by all
-# models, metrics, and the demo.
+# 标签按“消极 < 中性 < 积极”编码，所有模型、指标和 Demo 都共用这套顺序
 LABEL2ID = {"消极": 0, "中性": 1, "积极": 2}
 ID2LABEL = {v: k for k, v in LABEL2ID.items()}
 LABEL_ALIASES = {
@@ -39,12 +35,12 @@ _HANGUL_RE = re.compile(r"[\uac00-\ud7af]")
 _LATIN_RE = re.compile(r"[A-Za-z]")
 _CONTROL_RE = re.compile(r"[\x00-\x08\x0b\x0c\x0e-\x1f\x7f]")
 _WS_RE = re.compile(r"\s+")
-# \w keeps Chinese characters; \W removes punctuation/symbols for dedup only.
+# 去重时只去掉空白和标点；\w 会保留汉字
 _PUNCT_RE = re.compile(r"[\s\W_]+", re.UNICODE)
 
 
 def normalize_text(text: object) -> str:
-    """NFKC, remove control characters, collapse whitespace, strip."""
+    # 统一全角/半角，去掉控制字符，再把连续空白压成一个空格
     value = "" if text is None else str(text)
     value = unicodedata.normalize("NFKC", value)
     value = value.replace("\u3000", " ")
@@ -68,11 +64,7 @@ def script_profile(text: str) -> dict[str, int]:
 
 
 def is_chinese_text(text: str) -> bool:
-    """Has at least one Han character and no kana/Greek/Hangul.
-
-    Latin letters are allowed because stock codes and tickers appear in Chinese
-    forum posts (for example ``$浙江广厦(SH600052)$`` or ``OBV指标``).
-    """
+    # 至少有一个汉字，且不含假名/希腊字母/韩文；股票代码里的拉丁字母保留
     profile = script_profile(text)
     return (
         profile["han"] > 0
@@ -83,7 +75,7 @@ def is_chinese_text(text: str) -> bool:
 
 
 def dedup_key(text: str) -> str:
-    """Normalized content key for exact-duplicate detection."""
+    # 去掉空白和标点后的内容键，用于判断“完全重复”
     return _PUNCT_RE.sub("", normalize_text(text)).lower()
 
 
@@ -124,14 +116,10 @@ def near_duplicate_roots(
     max_len_diff: int = 8,
     ngram_n: int = 3,
 ) -> list[int]:
-    """Return a root index per text for exact/near-duplicate components.
-
-    Two texts are linked when their character n-gram Jaccard similarity is at
-    least ``threshold`` and their normalized lengths differ by at most
-    ``max_len_diff``.  An inverted n-gram index avoids the full O(N^2) scan.
-    """
+    # 返回每条文本所属的组编号；Jaccard 达到阈值且长度接近就连边
+    # 用倒排索引找候选，避免 3,000 多条文本两两全比
     if not 0.0 < threshold <= 1.0:
-        raise ValueError("threshold must be in (0, 1]")
+        raise ValueError("threshold 必须在 (0, 1] 之间")
     keys = [dedup_key(t) for t in texts]
     grams = [char_ngrams(t, n=ngram_n) for t in texts]
     dsu = _DSU(len(texts))
@@ -180,7 +168,7 @@ def assign_groups(
     threshold: float = 0.8,
     max_len_diff: int = 8,
 ) -> tuple[pd.DataFrame, pd.DataFrame]:
-    """Add ``group_id`` and return (rows, group_info) DataFrames."""
+    # 给每条样本加 group_id，并返回每组的大小和主标签
     if df.empty:
         raise ValueError("cannot group an empty dataframe")
     roots = near_duplicate_roots(
@@ -209,16 +197,12 @@ def split_groups_stratified(
     train_ratio: float = 0.70,
     dev_ratio: float = 0.15,
 ) -> tuple[pd.DataFrame, pd.DataFrame]:
-    """Assign whole groups to train/dev/test with per-label cumulative ratios.
-
-    Groups are shuffled within each label and assigned in that random order.
-    Because assignment is cumulative by group size, each split receives roughly
-    the requested fraction of every label while every group stays intact.
-    """
+    # 每个标签内部打乱组，再按累计样本数分到 train/dev/test
+    # 这样每个 split 的类别比例接近，同时整组不会被拆开
     if not 0 < train_ratio < 1 or not 0 < dev_ratio < 1:
-        raise ValueError("ratios must be in (0, 1)")
+        raise ValueError("比例必须在 (0, 1) 之间")
     if train_ratio + dev_ratio >= 1:
-        raise ValueError("train_ratio + dev_ratio must be < 1")
+        raise ValueError("train_ratio + dev_ratio 必须小于 1")
 
     rng = np.random.default_rng(seed)
     assignments: dict[str, str] = {}
@@ -248,16 +232,16 @@ def split_groups_stratified(
         missing = out.loc[out["split"].isna(), "group_id"].unique().tolist()
         raise RuntimeError(f"groups without split assignment: {missing}")
 
-    # Hard checks: groups never cross splits; all three splits and labels exist.
+    # 最后做硬检查：组不跨 split，三个 split 和三个类别都要存在
     if out.groupby("group_id")["split"].nunique().max() != 1:
-        raise RuntimeError("a near-duplicate group crosses train/dev/test")
+        raise RuntimeError("有近重复组跨了 train/dev/test")
     present = set(out["split"].unique())
     if present != {"train", "dev", "test"}:
-        raise RuntimeError(f"missing split(s): {{'train','dev','test'}} - {present}")
+        raise RuntimeError(f"缺少 split：{{'train','dev','test'}} - {present}")
     for split in ("train", "dev", "test"):
         labels = set(out.loc[out["split"] == split, "label_id"].unique())
         if labels != {0, 1, 2}:
-            raise RuntimeError(f"split {split} is missing labels: {labels}")
+            raise RuntimeError(f"split {split} 缺少类别：{labels}")
 
     summary = (
         out.groupby(["split", "label_id"], observed=True)

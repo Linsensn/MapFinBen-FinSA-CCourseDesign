@@ -1,3 +1,6 @@
+# -*- coding: utf-8 -*-
+# 本文件：检查中文数据、split 和数据卡是否满足要求。
+
 from __future__ import annotations
 
 import json
@@ -77,9 +80,9 @@ def test_prepared_dataset_integrity() -> None:
     assert df["text"].map(is_chinese_text).all()
     assert df["char_len"].eq(df["text"].str.len()).all()
 
-    # No near-duplicate group may cross splits.
+    # 近重复组不能跨 split
     assert df.groupby("group_id")["split"].nunique().max() == 1
-    # No exact text duplicate may cross splits.
+    # 完全相同的文本也不能跨 split
     assert df.groupby("text_sha256")["split"].nunique().max() == 1
 
     for split in ("train", "dev", "test"):

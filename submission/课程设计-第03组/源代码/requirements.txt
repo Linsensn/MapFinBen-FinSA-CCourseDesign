@@ -1,8 +1,7 @@
-# Python 3.10+ (tested with 3.12).
-# PyTorch must be installed separately with the CUDA build that matches the GPU:
+# Python 3.10+，本项目用 3.12 测试
+# PyTorch 要单独装 CUDA 版本，和本机显卡对应：
 #   pip install torch==2.5.1 --index-url https://download.pytorch.org/whl/cu121
-# The project environment uses a venv with --system-site-packages so the
-# existing CUDA-enabled torch is inherited; see README.md.
+# 当前环境用 venv 继承已有的 CUDA 版 torch，具体见 README.md
 torch>=2.5,<2.6
 transformers>=4.46,<6
 accelerate>=1.0,<2
@@ -12,8 +11,7 @@ numpy>=1.24
 matplotlib>=3.7
 seaborn>=0.13
 gradio>=4.44,<7
-# Optional: word-level SVM features.  The default SVM baseline uses char
-# n-grams and does not require jieba.
+# 词级 SVM 需要 jieba；默认字符 n-gram 不用
 # jieba>=0.42
 scipy>=1.10
 joblib>=1.3

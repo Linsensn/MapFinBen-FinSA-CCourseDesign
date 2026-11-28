@@ -1,9 +1,7 @@
-"""Generate a journal-template-style course paper draft (DOCX).
-
-The draft reports the data work and the SVM baseline that actually exist after
-M1.  Transformer/Focal/test numbers are explicit placeholders, not fabricated
-results; they are replaced after M2/M3.
-"""
+# -*- coding: utf-8 -*-
+# 本文件：按期刊模板版式生成课程论文初稿（DOCX）。
+# 说明：只写 M0/M1 已经得到的数据和 SVM 结果；BERT/FinBERT/Focal 与 test 数字
+#       先用“待补”占位，等 M2/M3 跑完再替换，不能编数据。
 
 from __future__ import annotations
 
@@ -30,7 +28,7 @@ SVM_METRICS = REPO_ROOT / "results" / "svm" / "seed42" / "metrics_dev.json"
 SVM_SUMMARY = REPO_ROOT / "results" / "svm" / "summary_dev.csv"
 
 # ---------------------------------------------------------------------------
-# Formatting helpers
+# 排版辅助函数
 # ---------------------------------------------------------------------------
 
 
@@ -160,7 +158,7 @@ def build_doc() -> Document:
     doc.core_properties.author = "刘欣然"
     doc.core_properties.subject = "自然语言处理课程设计（选题16）"
 
-    # Page layout follows the journal template: A4, asymmetric margins.
+    # 页面按模板设置：A4、左右页边距不同
     section = doc.sections[0]
     section.page_width = Cm(21.0)
     section.page_height = Cm(29.7)
@@ -174,7 +172,7 @@ def build_doc() -> Document:
     normal.font.size = Pt(10.5)
     normal._element.rPr.rFonts.set(qn("w:eastAsia"), "宋体")
 
-    # ------------------------------ front matter ------------------------------
+    # ------------------------------ 题目和摘要 ------------------------------
     p = doc.add_paragraph()
     p.alignment = WD_ALIGN_PARAGRAPH.CENTER
     p.paragraph_format.space_after = Pt(2)
@@ -237,7 +235,7 @@ def build_doc() -> Document:
     run = p.add_run("中图分类号：TP391    文献标志码：A")
     set_run_font(run, size=9, east="宋体")
 
-    # Body uses the template's two-column journal layout.
+    # 正文用模板的双栏版式
     body_section = doc.add_section(WD_SECTION.CONTINUOUS)
     set_two_columns(body_section)
 

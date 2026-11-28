@@ -1,4 +1,5 @@
-"""Thin CLI wrapper for the SVM baseline."""
+# -*- coding: utf-8 -*-
+# 本文件：SVM 训练入口，把参数转给 src/train_svm.py。
 
 from __future__ import annotations
 

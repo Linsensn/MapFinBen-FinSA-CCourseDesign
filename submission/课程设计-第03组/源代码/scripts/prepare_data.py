@@ -1,14 +1,7 @@
-"""Build the Chinese FinSA dataset, grouped split, statistics, and data card.
-
-Run from the repository root:
-    python scripts/prepare_data.py --force
-
-The script never touches the official test split (it is not published).  It
-combines the public train and valid files, keeps Chinese-script rows, removes
-exact duplicates, groups near-duplicates, and creates a fixed 70/15/15 grouped
-split.  The resulting split is a local course-project protocol and is not
-directly comparable to the CCL 2026 leaderboard.
-"""
+# -*- coding: utf-8 -*-
+# 本文件：把公开的 MapFinSA train/valid 整理成中文子集，并生成数据卡、统计表和 split。
+# 运行：python scripts/prepare_data.py --force
+# 说明：官方 test 没有公开，本脚本只处理公开的 train/valid，按近重复组做 70/15/15 本地划分。
 
 from __future__ import annotations
 
@@ -80,29 +73,28 @@ def load_records(raw_dir: Path) -> list[dict[str, Any]]:
         path = raw_dir / filename
         if not path.exists():
             raise FileNotFoundError(
-                f"missing {path}; run `python data/download.py` first"
+                f"缺少 {path}，请先运行 python data/download.py"
             )
         data = json.loads(path.read_text(encoding="utf-8"))
         for index, item in enumerate(data):
             if "text" not in item:
-                raise KeyError(f"{filename}[{index}] has no text field")
+                raise KeyError(f"{filename}[{index}] 没有 text 字段")
             if source == "train":
                 label = item.get("label")
             else:
-                # valid uses answer/choices/gold; answer is the stable string.
+                # valid 用 answer，不能固定 choices 的下标，因为选项顺序会变
                 label = item.get("answer")
             text = normalize_text(item["text"])
             is_zh = is_chinese_text(text)
             if is_zh:
                 if label not in LABEL2ID:
                     raise ValueError(
-                        f"{filename}[{index}] has unknown Chinese label {label!r}; "
-                        f"expected one of {sorted(LABEL2ID)}"
+                        f"{filename}[{index}] 的中文标签 {label!r} 不认识；"
+                        f"应该是 {sorted(LABEL2ID)} 之一"
                     )
                 label_id = int(LABEL2ID[label])
             else:
-                # Keep non-Chinese rows until the language-distribution statistic
-                # is computed; they are filtered out before label mapping.
+                # 非中文行先留着，等统计完语言分布再过滤
                 label_id = -1
             records.append(
                 {
@@ -193,7 +185,7 @@ def save_stats(
         stats_dir / "length_by_label.csv", index=False, encoding="utf-8-sig"
     )
 
-    # Group-size distribution is useful evidence for the near-duplicate split.
+    # 记录组大小分布，方便检查近重复划分是否合理
     group_sizes = group_info["size"].value_counts().sort_index()
     group_size_df = group_sizes.rename("n_groups").reset_index()
     group_size_df.columns = ["group_size", "n_groups"]
@@ -450,7 +442,7 @@ def main(argv: list[str] | None = None) -> int:
         directory.mkdir(parents=True, exist_ok=True)
     all_path = args.processed_dir / "zh_all.csv"
     if all_path.exists() and not args.force:
-        raise FileExistsError(f"{all_path} exists; pass --force to rebuild")
+        raise FileExistsError(f"{all_path} 已存在，请加 --force 重新生成")
 
     file_hashes = {name: sha256_file(args.raw_dir / filename) for name, filename in RAW_FILES.items()}
     raw_records = load_records(args.raw_dir)
@@ -464,7 +456,7 @@ def main(argv: list[str] | None = None) -> int:
     after_filter = len(df)
     df = df[df["text"].str.len() > 0].copy()
 
-    # Exact duplicates are removed before near-duplicate grouping.
+    # 先去完全重复，再做近重复分组
     dup_label_nunique = df.groupby("dedup_key")["label_id"].nunique()
     conflict_keys = dup_label_nunique[dup_label_nunique > 1].index
     exact_conflicts = int(len(conflict_keys))
@@ -556,15 +548,15 @@ def main(argv: list[str] | None = None) -> int:
     )
 
     print("=" * 72)
-    print("MapFinSA Chinese subset prepared")
-    print(f"raw rows:            {len(raw_df)} (train={raw_counts.get('train', 0)}, valid={raw_counts.get('valid', 0)})")
-    print(f"after Chinese filter:{after_filter} (before filter {before_filter})")
-    print(f"exact duplicates:    removed={exact_removed}, conflicting-label groups={exact_conflicts}")
-    print(f"near-dup groups:     {len(group_info)} (max size {int(group_info['size'].max())})")
-    print("split counts:")
+    print("MapFinSA 中文子集处理完成")
+    print(f"原始行数：      {len(raw_df)}（train={raw_counts.get('train', 0)}，valid={raw_counts.get('valid', 0)}）")
+    print(f"中文过滤后：    {after_filter}（过滤前 {before_filter}）")
+    print(f"完全重复：      删除 {exact_removed} 条，标签冲突组 {exact_conflicts} 组")
+    print(f"近重复组：      {len(group_info)} 组（最大 {int(group_info['size'].max())} 条）")
+    print("划分数量：")
     print(split_summary.to_string(index=False))
-    print(f"data card:           {card_path}")
-    print(f"split manifest:     {split_path}")
+    print(f"数据卡：        {card_path}")
+    print(f"划分清单：      {split_path}")
     print("=" * 72)
     return 0
 

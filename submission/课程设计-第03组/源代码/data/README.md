@@ -33,6 +33,13 @@
 
 原始数据是多语种混合：中文、日语、希腊语、拉丁语系（英/西/葡/印尼语）。中文子集是**股吧/论坛短文本**，不是财报或新闻长文本。
 
+## 两个脚本的分工
+
+- `data/download.py`：只负责从 GitHub 下载 `MapFinSA_train.json` / `MapFinSA_valid.json`，并校验 SHA-256。它不提取中文、不去重、不切分。
+- `scripts/prepare_data.py`：负责中文过滤、标签映射、完全重复/近重复分组和 70/15/15 划分，生成 `data/processed/`、`data/splits/`、`data/stats/` 和 `data/data_card.*`。
+
+所以“拆分 train/dev/test”是在代码里做的，不是下载脚本做的；原始数据文件不会被改写。
+
 ## 中文子集处理
 
 1. 只保留含汉字、且不含假名/希腊字母/韩文的文本；拉丁字母允许出现（股票代码、指标名）。
