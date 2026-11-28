@@ -88,19 +88,24 @@ SVM 调参结果（dev Macro-F1）：char n-gram 明显优于 jieba 词 n-gram�
 ```text
 configs/        YAML 配置（base/svm/bert_ce/finbert_ce/finbert_focal/demo）
 data/           下载、清洗、划分、数据卡；raw/processed 不入 Git
-src/            预处理、模型、损失、指标、训练/推理
-scripts/        prepare_data / run_ablation / make_figures / make_report_tables
-tests/          数据、损失、指标、推理测试
-outputs/        每组每 seed 独立输出（不入 Git）
+src/            预处理、模型、损失、指标、训练/推理（库代码）
+scripts/        CLI 入口：prepare_data / train_svm / make_figures / make_paper_docx
+tests/          单元测试（pytest），不是数据的 test split
+results/        每组每 seed 的指标、预测、日志；模型权重不入 Git
 demo.py         Gradio 单文件推理入口
-report/         课程设计报告、图表、6 份个人论文模板/分工
+report/         课程设计报告、课程论文、图表、6 份个人论文模板/分工
 ```
+
+> **目录说明**：`tests/` 是代码单元测试，和 `data/processed/zh_test.csv` 的数据划分不是一回事；`scripts/` 是命令行入口，`src/` 是可复用库代码。课程提交时会把 `src/`、`configs/`、`results/` 放进 `源代码/`，`scripts/` 作为一键运行入口一并保留，`tests/` 作为开发自检目录；如果老师要求严格只保留 `src/ configs/ results/`，可以在提交包中删掉 `tests/` 和 `scripts/`（但 README 的命令需要相应改成 `python -m ...`）。
 
 ## 7. 课程要求对齐
 
 - 课程文档要求每组不超过 5 人；本项目按用户确认的 **6 人已获批准** 执行，分工与个人贡献会写入 `report/分工与贡献.md`。
 - 课程要求每人提交一篇按《郑州大学学报（工学版）》模板排版的 PDF 论文；本项目提供 1 份小组 Markdown 报告 + 6 份个人论文模板/共享结果，个人论文由成员独立撰写。
 - 课程要求保存预测文件与评价结果；评测脚本会输出 `test_predictions.csv`、`metrics.json`、混淆矩阵和日志。
+- 课程论文初稿：[202315000822-刘欣然-课程论文-初稿.docx](<report/202315000822-刘欣然-课程论文-初稿.docx>)
+- 成员贡献记录（3 套分工方案）：[课程设计-第03组-成员贡献记录.xlsx](<submission/课程设计-第03组/课程设计-第03组-成员贡献记录.xlsx>)
+- 阶段汇报 PPT（M1 版）：[课程设计-第03组-汇报PPT.pptx](<submission/课程设计-第03组/课程设计-第03组-汇报PPT.pptx>)
 
 ## 8. 引用
 

@@ -1,0 +1,65 @@
+{
+  "model": "SVM+TF-IDF",
+  "best_config": {
+    "feature": "char",
+    "C": 1.0,
+    "class_weight": null
+  },
+  "tuning_seed": 42,
+  "seeds": [
+    42,
+    43,
+    44
+  ],
+  "test_evaluated": false,
+  "summary": [
+    {
+      "seed": 42,
+      "feature": "char",
+      "C": 1.0,
+      "class_weight": null,
+      "macro_f1": 0.5502223276344892,
+      "weighted_f1": 0.6050104656676005,
+      "accuracy": 0.6460980036297641,
+      "mcc": 0.44558266326483686,
+      "macro_f1_ci": {
+        "mean": 0.5500302286538461,
+        "lower": 0.510254784461146,
+        "upper": 0.5891774084084095,
+        "n_boot": 1000
+      }
+    },
+    {
+      "seed": 43,
+      "feature": "char",
+      "C": 1.0,
+      "class_weight": null,
+      "macro_f1": 0.5646102513778474,
+      "weighted_f1": 0.6173592533045658,
+      "accuracy": 0.6569872958257713,
+      "mcc": 0.46376155068516645,
+      "macro_f1_ci": {
+        "mean": 0.5638201739643107,
+        "lower": 0.521921198053644,
+        "upper": 0.6072646848531953,
+        "n_boot": 1000
+      }
+    },
+    {
+      "seed": 44,
+      "feature": "char",
+      "C": 1.0,
+      "class_weight": null,
+      "macro_f1": 0.5558273346467822,
+      "weighted_f1": 0.6110223748508535,
+      "accuracy": 0.6533575317604355,
+      "mcc": 0.4579904105497958,
+      "macro_f1_ci": {
+        "mean": 0.55543209040077,
+        "lower": 0.5156770711304312,
+        "upper": 0.5980694770060896,
+        "n_boot": 1000
+      }
+    }
+  ]
+}

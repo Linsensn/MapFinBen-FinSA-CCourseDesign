@@ -22,8 +22,17 @@ models/
 hf_cache/
 .cache/
 
-# Experiment artifacts: checkpoints, logs, predictions
+# Experiment artifacts: keep summary metrics/predictions/logs in results/,
+# but never commit model weights or checkpoints.
 outputs/
+results/**/model.joblib
+results/**/*.pt
+results/**/*.pth
+results/**/*.bin
+results/**/*.safetensors
+results/**/checkpoint*/
+results/**/checkpoints/
+results/**/trainer_state.json
 
 # Local environment files
 .env

@@ -10,7 +10,7 @@ paths:
   raw_dir: data/raw
   processed_dir: data/processed
   split_manifest: data/splits/zh_group_split_seed42.json
-  outputs_dir: outputs
+  results_dir: results
   models_dir: models
   report_dir: report
 

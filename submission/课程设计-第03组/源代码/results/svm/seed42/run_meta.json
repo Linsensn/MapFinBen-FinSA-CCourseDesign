@@ -1,0 +1,19 @@
+{
+  "stage": "final_dev",
+  "split": "dev",
+  "test_evaluated": false,
+  "seed": 42,
+  "model": "SVM+TF-IDF",
+  "feature": "char",
+  "C": 1.0,
+  "class_weight": null,
+  "n_train": 2574,
+  "n_dev": 551,
+  "label_names": [
+    "消极",
+    "中性",
+    "积极"
+  ],
+  "git_commit": "fae5603",
+  "generated_at_utc": "2026-11-28T15:27:12+00:00"
+}

@@ -109,7 +109,7 @@ def evaluate_pipeline(
 
 
 def _safe_reset_dir(path: Path, force: bool) -> None:
-    target = assert_under(path, repo_path("outputs"))
+    target = assert_under(path, repo_path("results"))
     if target.exists():
         if not force:
             raise FileExistsError(f"{target} exists; pass --force to overwrite")
@@ -298,7 +298,7 @@ def main(argv: list[str] | None = None) -> int:
     config["tuning_seed"] = tune_seed
     set_seed(tune_seed)
 
-    outputs_root = repo_path("outputs", "svm")
+    outputs_root = repo_path("results", "svm")
     ensure_dir(outputs_root)
     tuning_dir = outputs_root / f"tuning_seed{tune_seed}"
     log_path = outputs_root / "train_svm.log"

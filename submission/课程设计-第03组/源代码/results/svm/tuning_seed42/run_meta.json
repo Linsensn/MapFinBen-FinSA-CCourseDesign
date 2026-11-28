@@ -1,0 +1,14 @@
+{
+  "stage": "tuning",
+  "split": "dev",
+  "test_evaluated": false,
+  "seed": 42,
+  "n_train": 2574,
+  "n_dev": 551,
+  "best_config": {
+    "feature": "char",
+    "C": 1.0,
+    "class_weight": null
+  },
+  "n_configs": 12
+}

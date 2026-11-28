@@ -40,7 +40,7 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--seed", type=int, default=42)
     parser.add_argument("--figures-dir", type=Path, default=REPO_ROOT / "report" / "figures")
     parser.add_argument("--tables-dir", type=Path, default=REPO_ROOT / "report" / "tables")
-    parser.add_argument("--outputs-root", type=Path, default=REPO_ROOT / "outputs")
+    parser.add_argument("--results-root", type=Path, default=REPO_ROOT / "results")
     args = parser.parse_args(argv)
 
     font = setup_style()
@@ -56,7 +56,7 @@ def main(argv: list[str] | None = None) -> int:
     else:
         print(f"[skip] missing {data_path}")
 
-    svm_dir = args.outputs_root / "svm" / f"seed{args.seed}"
+    svm_dir = args.results_root / "svm" / f"seed{args.seed}"
     metrics = _load_json(svm_dir / "metrics_dev.json")
     if metrics is not None:
         confusion = metrics["confusion_matrix"]
@@ -101,7 +101,7 @@ def main(argv: list[str] | None = None) -> int:
         pred_df = pd.read_csv(pred_path, encoding="utf-8-sig")
         print(plot_confidence_hist(pred_df, args.figures_dir / "05_svm_dev_confidence.png"))
 
-    tuning_path = args.outputs_root / "svm" / f"tuning_seed{args.seed}" / "tuning_dev.csv"
+    tuning_path = args.results_root / "svm" / f"tuning_seed{args.seed}" / "tuning_dev.csv"
     if tuning_path.exists():
         tuning = pd.read_csv(tuning_path, encoding="utf-8-sig")
         print(plot_tuning(tuning, args.figures_dir / "06_svm_dev_tuning.png"))
