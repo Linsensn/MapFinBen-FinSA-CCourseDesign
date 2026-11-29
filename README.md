@@ -89,7 +89,7 @@ SVM 调参结果（dev Macro-F1）：char n-gram 明显优于 jieba 词 n-gram�
 configs/        YAML 配置（base/svm/bert_ce/finbert_ce/finbert_focal/demo）
 data/           下载、清洗、划分、数据卡；raw/processed 不入 Git
 src/            预处理、模型、损失、指标、训练/推理（库代码）
-scripts/        CLI 入口：prepare_data / train_svm / make_figures / make_paper_docx
+scripts/        CLI 入口：提交包只带 check_env / prepare_data / train_svm / make_figures
 tests/          单元测试（pytest），不是数据的 test split
 results/        每组每 seed 的指标、预测、日志；模型权重不入 Git
 demo.py         Gradio 单文件推理入口

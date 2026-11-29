@@ -18,6 +18,14 @@ IGNORE = shutil.ignore_patterns(
     "checkpoint*", "checkpoints", "trainer_state.json",
 )
 
+# 提交包只放运行项目需要的脚本；论文/PPT/贡献记录生成脚本留在仓库 scripts/
+SUBMISSION_SCRIPTS = [
+    "check_env.py",
+    "prepare_data.py",
+    "train_svm.py",
+    "make_figures.py",
+]
+
 
 def copy_file(rel: str, dst_rel: str | None = None) -> None:
     src = REPO_ROOT / rel
@@ -61,7 +69,8 @@ def main() -> int:
 
     copy_tree("src")
     copy_tree("configs")
-    copy_tree("scripts")
+    for script in SUBMISSION_SCRIPTS:
+        copy_file(f"scripts/{script}", f"scripts/{script}")
     # tests 只留在 Git 仓库做开发自检，不放进课程提交包
 
     # 结果只复制指标、预测、图和日志，模型权重复制时排除
