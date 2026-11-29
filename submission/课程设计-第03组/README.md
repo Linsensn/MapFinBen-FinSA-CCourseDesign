@@ -16,8 +16,7 @@
 │   ├── src/
 │   ├── configs/
 │   ├── results/          # 指标、预测、混淆矩阵、训练日志；不含模型权重
-│   ├── scripts/          # 一键运行入口
-│   └── tests/            # pytest 单元测试（不是数据的 test split）
+│   └── scripts/          # 一键运行入口
 ├── 课程设计-第03组-汇报PPT.pptx
 └── 课程设计-第03组-成员贡献记录.xlsx
 ```
@@ -36,8 +35,9 @@ python data/download.py
 python scripts/prepare_data.py --force
 python scripts/train_svm.py --config configs/svm.yaml --seeds 42 43 44 --tune-seed 42 --force
 python scripts/make_figures.py --seed 42
-python -m pytest tests -q
 ```
+
+`tests/` 只保留在 Git 仓库里做开发自检，不放进提交包；它和数据的 `test` split 不是一回事。
 
 原始数据和模型权重不提交；`data/README.md` 给出下载地址与 SHA-256。详细说明见 `源代码/README.md`。
 

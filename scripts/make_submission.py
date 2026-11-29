@@ -62,7 +62,7 @@ def main() -> int:
     copy_tree("src")
     copy_tree("configs")
     copy_tree("scripts")
-    copy_tree("tests")
+    # tests 只留在 Git 仓库做开发自检，不放进课程提交包
 
     # 结果只复制指标、预测、图和日志，模型权重复制时排除
     copy_tree("results")

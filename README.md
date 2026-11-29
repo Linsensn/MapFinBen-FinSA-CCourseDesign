@@ -96,7 +96,7 @@ demo.py         Gradio 单文件推理入口
 report/         课程设计报告、课程论文、图表、6 份个人论文模板/分工
 ```
 
-> **目录说明**：`tests/` 是代码单元测试，和 `data/processed/zh_test.csv` 的数据划分不是一回事；`scripts/` 是命令行入口，`src/` 是可复用库代码。课程提交时会把 `src/`、`configs/`、`results/` 放进 `源代码/`，`scripts/` 作为一键运行入口一并保留，`tests/` 作为开发自检目录；如果老师要求严格只保留 `src/ configs/ results/`，可以在提交包中删掉 `tests/` 和 `scripts/`（但 README 的命令需要相应改成 `python -m ...`）。
+> **目录说明**：`tests/` 是代码单元测试，和 `data/processed/zh_test.csv` 的数据划分不是一回事；`scripts/` 是命令行入口，`src/` 是可复用库代码。课程提交包保留 `src/`、`configs/`、`results/` 和 `scripts/`（一键运行入口），`tests/` 只留在 Git 仓库做开发自检，不放进提交包。如果老师要求严格只保留 `src/ configs/ results/`，可以把 `scripts/` 合并到 `src/cli/`，但 README 命令要相应调整。
 
 > **代码注释约定**：每个 `.py` 文件开头用中文说明这个文件做什么；只在关键步骤写一行中文注释，变量名和函数名保留英文，方便对应论文里的术语。
 
