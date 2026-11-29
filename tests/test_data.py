@@ -69,7 +69,7 @@ def test_grouped_split_keeps_groups_intact() -> None:
     assert set(summary.columns) == {"split", "消极", "中性", "积极", "total", "share"}
 
 
-@pytest.mark.skipif(not ALL_PATH.exists(), reason="run scripts/prepare_data.py first")
+@pytest.mark.skipif(not ALL_PATH.exists(), reason="请先运行 python -m src.prepare_data")
 def test_prepared_dataset_integrity() -> None:
     df = pd.read_csv(ALL_PATH)
     assert len(df) > 3000
@@ -92,7 +92,7 @@ def test_prepared_dataset_integrity() -> None:
     assert 400 <= len(df[df["split"] == "test"]) <= 700
 
 
-@pytest.mark.skipif(not CARD_PATH.exists(), reason="run scripts/prepare_data.py first")
+@pytest.mark.skipif(not CARD_PATH.exists(), reason="请先运行 python -m src.prepare_data")
 def test_data_card_records_caveats() -> None:
     card = json.loads(CARD_PATH.read_text(encoding="utf-8"))
     assert card["split"]["seed"] == 42
@@ -102,7 +102,7 @@ def test_data_card_records_caveats() -> None:
     assert any("少数类" in issue for issue in card["known_issues"])
 
 
-@pytest.mark.skipif(not SPLIT_PATH.exists(), reason="run scripts/prepare_data.py first")
+@pytest.mark.skipif(not SPLIT_PATH.exists(), reason="请先运行 python -m src.prepare_data")
 def test_split_manifest_matches_prepared_rows() -> None:
     manifest = json.loads(SPLIT_PATH.read_text(encoding="utf-8"))
     df = pd.read_csv(ALL_PATH)

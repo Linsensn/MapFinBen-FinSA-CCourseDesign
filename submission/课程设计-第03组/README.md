@@ -13,10 +13,9 @@
 │   │   ├── README.md
 │   │   ├── data_card.md / data_card.json
 │   │   └── splits/zh_group_split_seed42.{json,csv}
-│   ├── src/
+│   ├── src/              # 数据预处理、SVM、画图、指标
 │   ├── configs/
-│   ├── results/          # 指标、预测、混淆矩阵、训练日志；不含模型权重
-│   └── scripts/          # 只放运行脚本：check_env / prepare_data / train_svm / make_figures
+│   └── results/          # 指标、预测、混淆矩阵、训练日志；不含模型权重
 ├── 课程设计-第03组-汇报PPT.pptx
 └── 课程设计-第03组-成员贡献记录.xlsx
 ```
@@ -32,12 +31,12 @@
 ```powershell
 # 在“源代码”目录下
 python data/download.py
-python scripts/prepare_data.py --force
-python scripts/train_svm.py --config configs/svm.yaml --seeds 42 43 44 --tune-seed 42 --force
-python scripts/make_figures.py --seed 42
+python -m src.prepare_data --force
+python -m src.train_svm --config configs/svm.yaml --seeds 42 43 44 --tune-seed 42 --force
+python -m src.make_figures --seed 42
 ```
 
-`tests/` 和论文/PPT/成员贡献记录的生成脚本只保留在 Git 仓库里，不放进提交包；提交包只放运行项目需要的 4 个脚本。
+`tests/` 和论文/PPT/成员贡献记录的生成脚本只保留在 Git 仓库里，不放进提交包；提交包只放运行项目需要的 `src/`。
 
 原始数据和模型权重不提交；`data/README.md` 给出下载地址与 SHA-256。详细说明见 `源代码/README.md`。
 

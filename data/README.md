@@ -36,7 +36,7 @@
 ## 两个脚本的分工
 
 - `data/download.py`：只负责从 GitHub 下载 `MapFinSA_train.json` / `MapFinSA_valid.json`，并校验 SHA-256。它不提取中文、不去重、不切分。
-- `scripts/prepare_data.py`：负责中文过滤、标签映射、完全重复/近重复分组和 70/15/15 划分，生成 `data/processed/`、`data/splits/`、`data/stats/` 和 `data/data_card.*`。
+- `src/prepare_data.py`：负责中文过滤、标签映射、完全重复/近重复分组和 70/15/15 划分，生成 `data/processed/`、`data/splits/`、`data/stats/` 和 `data/data_card.*`。
 
 所以“拆分 train/dev/test”是在代码里做的，不是下载脚本做的；原始数据文件不会被改写。
 
@@ -54,10 +54,10 @@
 ```powershell
 # 在仓库根目录
 python data/download.py
-python scripts/prepare_data.py --force
+python -m src.prepare_data --force
 ```
 
-`scripts/prepare_data.py` 会生成：
+`src/prepare_data.py` 会生成：
 
 ```text
 data/processed/zh_all.csv

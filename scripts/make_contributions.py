@@ -21,7 +21,7 @@ HEADERS = ["序号", "成员", "学号", "角色", "主要工作", "可核验产
 SCHEME_1 = [
     ["1", "成员A（待填）", "待填", "组长 / 数据与预处理",
      "项目统筹；数据下载与校验；中文脚本过滤、标签映射、完全重复与近重复组划分；数据卡与 split 清单；协调各模块接口。",
-     "data/download.py；scripts/prepare_data.py；data/data_card.md；data/splits/zh_group_split_seed42.json；M0 数据统计表。",
+     "data/download.py；src/prepare_data.py；data/data_card.md；data/splits/zh_group_split_seed42.json；M0 数据统计表。",
      0.18, "数据集介绍、统计分析、预处理与划分"],
     ["2", "成员B（待填）", "待填", "SVM 基线",
      "char/word TF-IDF 特征比较；LinearSVC 与概率校准；C、class_weight 的 dev 调参；SVM 混淆矩阵与中性类错误分析。",
@@ -41,7 +41,7 @@ SCHEME_1 = [
      0.16, "Focal Loss 公式、γ/α 与消融分析"],
     ["6", "成员F（待填）", "待填", "评测 / 可视化 / Demo / 报告",
      "统一指标、bootstrap CI、McNemar；一键图表；Gradio 单文件 Demo；小组报告整合、PPT 与提交包。",
-     "src/metrics.py；scripts/make_figures.py；demo.py；report/课程设计报告.md；汇报 PPT；提交包。",
+     "src/metrics.py；src/make_figures.py；demo.py；report/课程设计报告.md；汇报 PPT；提交包。",
      0.16, "评测体系、统计检验、系统与复现"],
 ]
 

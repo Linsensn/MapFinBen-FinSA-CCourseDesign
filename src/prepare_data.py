@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 # 本文件：把公开的 MapFinSA train/valid 整理成中文子集，并生成数据卡、统计表和 split。
-# 运行：python scripts/prepare_data.py --force
+# 运行：python -m src.prepare_data --force
 # 说明：官方 test 没有公开，本脚本只处理公开的 train/valid，按近重复组做 70/15/15 本地划分。
 
 from __future__ import annotations

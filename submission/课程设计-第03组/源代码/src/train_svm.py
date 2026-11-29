@@ -1,5 +1,6 @@
 # -*- coding: utf-8 -*-
 # 本文件：SVM + TF-IDF 基线，只在 dev 上调参，结果写到 results/svm。
+# 运行：python -m src.train_svm --config configs/svm.yaml --seeds 42 43 44 --tune-seed 42 --force
 # 说明：test 由 src/data.py 锁住，M1 不读取；最终评测统一放到 M3。
 
 from __future__ import annotations
@@ -19,6 +20,10 @@ from sklearn.model_selection import StratifiedKFold
 from sklearn.pipeline import Pipeline
 from sklearn.svm import LinearSVC
 from sklearn.feature_extraction.text import TfidfVectorizer
+
+REPO_ROOT = Path(__file__).resolve().parents[1]
+if str(REPO_ROOT) not in sys.path:
+    sys.path.insert(0, str(REPO_ROOT))
 
 from src.config import load_config, repo_path
 from src.data import load_train_dev

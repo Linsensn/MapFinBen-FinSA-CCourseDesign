@@ -35,7 +35,7 @@ D:\Anaconda\Anaconda3\envs\nlp-exp3\python.exe -m venv --system-site-packages .v
 
 ```powershell
 python data/download.py
-python scripts/prepare_data.py --force
+python -m src.prepare_data --force
 python -m pytest tests/test_data.py -q
 ```
 
@@ -60,8 +60,8 @@ data/data_card.json / data_card.md
 ## 4. M1：评测骨架 + SVM 基线
 
 ```powershell
-python scripts/train_svm.py --config configs/svm.yaml --seeds 42 43 44 --tune-seed 42 --force
-python scripts/make_figures.py --seed 42
+python -m src.train_svm --config configs/svm.yaml --seeds 42 43 44 --tune-seed 42 --force
+python -m src.make_figures --seed 42
 ```
 
 M1 只读 train/dev，**没有读取 test**；最终 test 评估留到 M3。
@@ -88,15 +88,15 @@ SVM 调参结果（dev Macro-F1）：char n-gram 明显优于 jieba 词 n-gram�
 ```text
 configs/        YAML 配置（base/svm/bert_ce/finbert_ce/finbert_focal/demo）
 data/           下载、清洗、划分、数据卡；raw/processed 不入 Git
-src/            预处理、模型、损失、指标、训练/推理（库代码）
-scripts/        CLI 入口：提交包只带 check_env / prepare_data / train_svm / make_figures
+src/            数据预处理、训练、画图、指标和模型（运行代码都在这里）
+scripts/        只放本地生成论文/PPT/贡献记录/提交包的工具，不随提交包
 tests/          单元测试（pytest），不是数据的 test split
 results/        每组每 seed 的指标、预测、日志；模型权重不入 Git
 demo.py         Gradio 单文件推理入口
 report/         课程设计报告、课程论文、图表、6 份个人论文模板/分工
 ```
 
-> **目录说明**：`tests/` 是代码单元测试，和 `data/processed/zh_test.csv` 的数据划分不是一回事；`scripts/` 是命令行入口，`src/` 是可复用库代码。课程提交包保留 `src/`、`configs/`、`results/` 和 `scripts/`（一键运行入口），`tests/` 只留在 Git 仓库做开发自检，不放进提交包。如果老师要求严格只保留 `src/ configs/ results/`，可以把 `scripts/` 合并到 `src/cli/`，但 README 命令要相应调整。
+> **目录说明**：运行项目只需要 `src/`、`configs/`、`data/`、`results/`；`tests/` 和 `scripts/` 只留在 Git 仓库做开发自检和生成材料，不放进课程提交包。提交包里的 `源代码/` 只保留 `src/`、`configs/`、`results/`、`README.md`、`requirements.txt` 和 `data/README.md`（外加数据卡和 split 清单）。
 
 > **代码注释约定**：每个 `.py` 文件开头用中文说明这个文件做什么；只在关键步骤写一行中文注释，变量名和函数名保留英文，方便对应论文里的术语。
 

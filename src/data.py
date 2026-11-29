@@ -26,7 +26,7 @@ def load_split(
         raise RuntimeError("test 已锁定，只能在 M3 最终评测时读取")
     path = Path(processed_dir) / f"zh_{split}.csv"
     if not path.exists():
-        raise FileNotFoundError(f"找不到 {path}，请先运行 scripts/prepare_data.py")
+        raise FileNotFoundError(f"找不到 {path}，请先运行 python -m src.prepare_data")
     df = pd.read_csv(path, encoding="utf-8-sig")
     missing = REQUIRED_COLUMNS - set(df.columns)
     if missing:
