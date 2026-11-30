@@ -1,4 +1,4 @@
-# 公共配置，各实验的 yaml 会覆盖这里的字段
+# base：公共配置，各实验的 yaml 会覆盖这里的字段
 project:
   name: MapFinBen-FinSA-CCourseDesign
   task: chinese_financial_sentiment_3class
@@ -38,7 +38,6 @@ evaluation:
   bootstrap_seed: 42
 
 training:
-  # ②③④ share this recipe; ④ changes only the loss function.
   batch_size: 32
   learning_rate_candidates: [2.0e-5, 3.0e-5, 5.0e-5]
   num_epochs_candidates: [3, 4, 5]

@@ -1,4 +1,4 @@
-# SVM + TF-IDF 基线，超参数只在 dev 上选
+# 实验组1：SVM + TF-IDF 基线，超参数只在 dev 上选
 seeds: [42, 43, 44]
 tuning_seed: 42
 
