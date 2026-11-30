@@ -15,7 +15,7 @@ SRC = DEST / "源代码"
 IGNORE = shutil.ignore_patterns(
     "__pycache__", "*.py[cod]", ".pytest_cache", ".mypy_cache", ".ruff_cache",
     "*.joblib", "*.pt", "*.pth", "*.bin", "*.safetensors",
-    "checkpoint*", "checkpoints", "trainer_state.json",
+    "model", "checkpoint*", "checkpoints", "trainer_state.json",
 )
 
 # 运行代码都在 src/；论文、PPT、贡献记录生成脚本只留在仓库 scripts/

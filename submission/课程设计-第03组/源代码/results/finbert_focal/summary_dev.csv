@@ -1,0 +1,4 @@
+﻿experiment,seed,model,loss,gamma,alpha,learning_rate,num_epochs,macro_f1,weighted_f1,accuracy,neutral_f1,neutral_recall,elapsed_sec
+finbert_focal,42,Langboat/mengzi-bert-base-fin,focal,0.5,inverse_freq,5e-05,4,0.6418993476543123,0.6715260568381403,0.6660617059891107,0.4693140794223827,0.5327868852459017,71.9
+finbert_focal,43,Langboat/mengzi-bert-base-fin,focal,0.5,inverse_freq,5e-05,4,0.627274684177903,0.662874756364439,0.662431941923775,0.4163265306122449,0.4180327868852459,75.7
+finbert_focal,44,Langboat/mengzi-bert-base-fin,focal,0.5,inverse_freq,5e-05,4,0.601733650110475,0.6435712752868907,0.6569872958257713,0.3568075117370892,0.3114754098360656,76.3

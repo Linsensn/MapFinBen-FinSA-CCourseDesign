@@ -1,0 +1,8 @@
+{
+  "experiment": "bert_ce",
+  "seed": 43,
+  "split": "test",
+  "test_evaluated": true,
+  "git_commit": "85db40f",
+  "generated_at_utc": "2026-11-30T03:10:03+00:00"
+}

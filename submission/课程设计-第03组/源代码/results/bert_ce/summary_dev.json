@@ -1,0 +1,70 @@
+{
+  "experiment": "bert_ce",
+  "recipe": {
+    "source": "bert_ce dev tuning",
+    "learning_rate": 5e-05,
+    "num_epochs": 4,
+    "batch_size": 32,
+    "max_len": 96,
+    "warmup_ratio": 0.1,
+    "weight_decay": 0.01
+  },
+  "gamma": null,
+  "alpha": null,
+  "seeds": [
+    42,
+    43,
+    44
+  ],
+  "test_evaluated": false,
+  "summary": [
+    {
+      "experiment": "bert_ce",
+      "seed": 42,
+      "model": "bert-base-chinese",
+      "loss": "ce",
+      "gamma": null,
+      "alpha": null,
+      "learning_rate": 5e-05,
+      "num_epochs": 4,
+      "macro_f1": 0.6192364853451248,
+      "weighted_f1": 0.6538815156732398,
+      "accuracy": 0.6533575317604355,
+      "neutral_f1": 0.4146341463414634,
+      "neutral_recall": 0.4180327868852459,
+      "elapsed_sec": 60.1
+    },
+    {
+      "experiment": "bert_ce",
+      "seed": 43,
+      "model": "bert-base-chinese",
+      "loss": "ce",
+      "gamma": null,
+      "alpha": null,
+      "learning_rate": 5e-05,
+      "num_epochs": 4,
+      "macro_f1": 0.6009931970011314,
+      "weighted_f1": 0.6372246967457892,
+      "accuracy": 0.6406533575317604,
+      "neutral_f1": 0.3879310344827586,
+      "neutral_recall": 0.36885245901639346,
+      "elapsed_sec": 58.3
+    },
+    {
+      "experiment": "bert_ce",
+      "seed": 44,
+      "model": "bert-base-chinese",
+      "loss": "ce",
+      "gamma": null,
+      "alpha": null,
+      "learning_rate": 5e-05,
+      "num_epochs": 4,
+      "macro_f1": 0.5937249565031263,
+      "weighted_f1": 0.6449892350661031,
+      "accuracy": 0.6787658802177858,
+      "neutral_f1": 0.2909090909090909,
+      "neutral_recall": 0.19672131147540983,
+      "elapsed_sec": 58.4
+    }
+  ]
+}

@@ -1,0 +1,70 @@
+{
+  "experiment": "finbert_ce",
+  "recipe": {
+    "source": "bert_ce dev tuning",
+    "learning_rate": 5e-05,
+    "num_epochs": 4,
+    "batch_size": 32,
+    "max_len": 96,
+    "warmup_ratio": 0.1,
+    "weight_decay": 0.01
+  },
+  "gamma": null,
+  "alpha": null,
+  "seeds": [
+    42,
+    43,
+    44
+  ],
+  "test_evaluated": false,
+  "summary": [
+    {
+      "experiment": "finbert_ce",
+      "seed": 42,
+      "model": "Langboat/mengzi-bert-base-fin",
+      "loss": "ce",
+      "gamma": null,
+      "alpha": null,
+      "learning_rate": 5e-05,
+      "num_epochs": 4,
+      "macro_f1": 0.6162497783414614,
+      "weighted_f1": 0.6625749338895582,
+      "accuracy": 0.6860254083484574,
+      "neutral_f1": 0.3425414364640884,
+      "neutral_recall": 0.2540983606557377,
+      "elapsed_sec": 62.7
+    },
+    {
+      "experiment": "finbert_ce",
+      "seed": 43,
+      "model": "Langboat/mengzi-bert-base-fin",
+      "loss": "ce",
+      "gamma": null,
+      "alpha": null,
+      "learning_rate": 5e-05,
+      "num_epochs": 4,
+      "macro_f1": 0.6197679856216441,
+      "weighted_f1": 0.6605832438243574,
+      "accuracy": 0.6678765880217786,
+      "neutral_f1": 0.3783783783783784,
+      "neutral_recall": 0.3442622950819672,
+      "elapsed_sec": 77.1
+    },
+    {
+      "experiment": "finbert_ce",
+      "seed": 44,
+      "model": "Langboat/mengzi-bert-base-fin",
+      "loss": "ce",
+      "gamma": null,
+      "alpha": null,
+      "learning_rate": 5e-05,
+      "num_epochs": 4,
+      "macro_f1": 0.6168993689860464,
+      "weighted_f1": 0.6603015028207223,
+      "accuracy": 0.6696914700544465,
+      "neutral_f1": 0.3611111111111111,
+      "neutral_recall": 0.319672131147541,
+      "elapsed_sec": 80.9
+    }
+  ]
+}

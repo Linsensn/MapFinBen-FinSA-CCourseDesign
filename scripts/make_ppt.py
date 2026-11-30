@@ -218,48 +218,49 @@ def build() -> Presentation:
     )
     add_footer(slide, 4)
 
-    # 第 5 页：SVM 当前结果
+    # 第 5 页：四组最终结果
     add_table_slide(
         prs,
-        "M1 当前结果：SVM dev 基线",
-        ["seed", "Macro-F1", "Weighted-F1", "Accuracy", "中性 Recall", "中性 F1"],
+        "M3 最终结果：四组 test Macro-F1（3 seeds）",
+        ["组", "Macro-F1", "Weighted-F1", "Accuracy", "中性 F1"],
         [
-            ["42", "0.5502", "0.6050", "0.6461", "0.1393", "0.2252"],
-            ["43", "0.5646", "0.6174", "0.6570", "0.1557", "0.2517"],
-            ["44", "0.5558", "0.6110", "0.6534", "0.1393", "0.2282"],
+            ["① SVM", "0.499±0.010", "0.558", "0.606", "0.143"],
+            ["② BERT", "0.574±0.016", "0.616", "0.627", "0.315"],
+            ["③ FinBERT", "0.583±0.010", "0.623", "0.630", "0.346"],
+            ["④ FinBERT+Focal", "0.591±0.007", "0.624", "0.624", "0.393"],
         ],
         5,
     )
 
-    # 第 6 页：混淆矩阵
+    # 第 6 页：test Macro-F1
     add_image_slide(
         prs,
-        "SVM 的关键错误：中性类被推向两极",
-        FIG_DIR / "03_svm_dev_confusion_matrix.png",
-        "seed 42：中性 122 条中仅 17 条正确；58 条→消极，47 条→积极。Macro-F1 主要被中性类拖低。",
+        "四组 test Macro-F1：Focal 略高，但差距不大",
+        FIG_DIR / "07_test_macro_f1.png",
+        "SVM 0.499 → BERT 0.574 → FinBERT 0.583 → Focal 0.591；McNemar 的 p 值均大于 0.05，不能过度声称显著。",
         6,
     )
 
-    # 第 7 页：数据分布
+    # 第 7 页：四组混淆矩阵
     add_image_slide(
         prs,
-        "数据分布：train/dev/test 分层一致",
-        FIG_DIR / "01_dataset_class_distribution.png",
-        "train 2,574 / dev 551 / test 550；每个 split 的三类比例接近，便于受控比较。",
+        "四组 test 混淆矩阵：中性类仍是主要难点",
+        FIG_DIR / "09_test_confusion_matrices.png",
+        "SVM 几乎把中性推向两极；BERT/FinBERT 明显改善；Focal 进一步提升中性召回，但仍有不少中性被判成消极/积极。",
         7,
     )
 
-    # 第 8 页：下一步计划
+    # 第 8 页：结论与局限
     slide = prs.slides.add_slide(prs.slide_layouts[6])
-    add_title_bar(slide, "下一步：M2 训练，M3 才碰 test")
+    add_title_bar(slide, "结论与局限")
     add_bullets(
         slide,
         [
-            ("M2", "BERT-base / FinBERT / Focal 的共享 recipe + 3 seeds；只读 train/dev"),
-            ("评测", "Macro-F1 为主；Weighted-F1、Accuracy、per-class、混淆矩阵、MCC、bootstrap CI、McNemar"),
-            ("M3", "全部调参冻结后一次性评估本地 test=550；写 TEST_LOCK；产出预测/指标/错例"),
-            ("M4", "一键图表、小组报告、6 份个人论文模板、Gradio Demo、提交包与 PPT"),
-            ("当前边界", "表 5 的 Transformer 结果仍标记“待补”，不填推测数字"),
+            ("结论", "四组 test Macro-F1：0.499 / 0.574 / 0.583 / 0.591；Focal 对中性类最有效"),
+            ("机制", "BERT 提供上下文，FinBERT 带来少量领域增益，Focal 把中性 F1 从 0.346 提到 0.393"),
+            ("统计", "McNemar p=0.184（②vs③）、0.500（③vs④），提升方向一致但未显著"),
+            ("局限", "本地 test 仅 550 条；中文子集是股吧短文本；标签噪声和近重复仍存在"),
+            ("后续", "扩大评估集/交叉验证、更多 seed、类别重采样、阈值调整、领域继续预训练"),
         ],
     )
     add_footer(slide, 8)

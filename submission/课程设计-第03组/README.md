@@ -23,8 +23,19 @@
 ## 当前状态
 
 - M0：数据、划分、数据卡完成。
-- M1：SVM+TF-IDF 基线、dev 调参、3 seeds、评测与图表完成；**test 尚未评估**。
-- M2/M3：BERT-base、FinBERT、Focal Loss 与最终 test 评估待补；论文和 PPT 中对应数字标记为“待补”。
+- M1：SVM+TF-IDF 基线、dev 调参、3 seeds 完成。
+- M2/M3：BERT-base、FinBERT、FinBERT+Focal 完成 3 seeds；最终 test 已评估并写入 `results/TEST_LOCK.json`。
+
+最终 test（550 条，3 seeds mean±std）：
+
+| 组 | Macro-F1 | Weighted-F1 | Accuracy | 中性 F1 |
+|---|---:|---:|---:|---:|
+| ① SVM | 0.499±0.010 | 0.558 | 0.606 | 0.143 |
+| ② BERT-base | 0.574±0.016 | 0.616 | 0.627 | 0.315 |
+| ③ FinBERT | 0.583±0.010 | 0.623 | 0.630 | 0.346 |
+| ④ FinBERT+Focal | 0.591±0.007 | 0.624 | 0.624 | 0.393 |
+
+McNemar 的 p 值均大于 0.05，报告中按“方向一致但证据有限”表述。
 
 ## 运行
 
@@ -33,6 +44,12 @@
 python data/download.py
 python -m src.prepare_data --force
 python -m src.train_svm --config configs/svm.yaml --seeds 42 43 44 --tune-seed 42 --force
+python -m src.train_transformer --config configs/bert_ce.yaml --mode tune_recipe --force
+python -m src.train_transformer --config configs/bert_ce.yaml --mode final --seeds 42 43 44 --force
+python -m src.train_transformer --config configs/finbert_ce.yaml --mode final --seeds 42 43 44 --force
+python -m src.train_transformer --config configs/finbert_focal.yaml --mode tune_focal --force
+python -m src.train_transformer --config configs/finbert_focal.yaml --mode final --seeds 42 43 44 --force
+python -m src.evaluate_test --seeds 42 43 44
 python -m src.make_figures --seed 42
 ```
 

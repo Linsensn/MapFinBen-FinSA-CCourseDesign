@@ -162,6 +162,153 @@ def plot_confidence_hist(pred_df: pd.DataFrame, path: str | Path) -> Path:
     return save_fig(fig, path)
 
 
+EXPERIMENTS = ["svm", "bert_ce", "finbert_ce", "finbert_focal"]
+EXP_NAMES = {
+    "svm": "SVM",
+    "bert_ce": "BERT-base",
+    "finbert_ce": "FinBERT",
+    "finbert_focal": "FinBERT+Focal",
+}
+
+
+def plot_test_comparison(mean_df: pd.DataFrame, path: str | Path) -> Path:
+    order = [name for name in EXPERIMENTS if name in set(mean_df["experiment"])]
+    data = mean_df.set_index("experiment").loc[order]
+    names = [EXP_NAMES.get(name, name) for name in order]
+    fig, ax = plt.subplots(figsize=(8, 4.6))
+    bars = ax.bar(
+        names,
+        data["macro_f1_mean"],
+        yerr=data["macro_f1_std"],
+        capsize=5,
+        color=["#8c8c8c", "#4c72b0", "#55a868", "#c44e52"],
+    )
+    ax.set_ylim(0, 0.8)
+    ax.set_ylabel("test Macro-F1")
+    ax.set_title("四组实验 test Macro-F1（mean±std, 3 seeds）")
+    for bar, value in zip(bars, data["macro_f1_mean"]):
+        ax.text(bar.get_x() + bar.get_width() / 2, value + 0.02, f"{value:.3f}", ha="center", fontsize=9)
+    return save_fig(fig, path)
+
+
+def plot_test_per_class_heatmap(results_root: Path, path: str | Path) -> Path | None:
+    rows = {}
+    for exp in EXPERIMENTS:
+        values = []
+        for label in LABELS:
+            per_seed = []
+            for seed in (42, 43, 44):
+                p = results_root / exp / f"seed{seed}" / "metrics_test.json"
+                if p.exists():
+                    m = json.loads(p.read_text(encoding="utf-8"))
+                    per_seed.append(m["per_class"][label]["f1"])
+            values.append(float(np.mean(per_seed)) if per_seed else np.nan)
+        rows[EXP_NAMES.get(exp, exp)] = values
+    df = pd.DataFrame(rows, index=LABELS).T
+    if df.isna().all().all():
+        return None
+    fig, ax = plt.subplots(figsize=(7.2, 4.2))
+    sns.heatmap(df, annot=True, fmt=".3f", cmap="YlGnBu", vmin=0, vmax=1, ax=ax)
+    ax.set_title("四组实验各类别 test F1（3 seeds 平均）")
+    ax.set_xlabel("类别")
+    ax.set_ylabel("实验组")
+    return save_fig(fig, path)
+
+
+def plot_test_confusion_grid(results_root: Path, path: str | Path, seed: int = 42) -> Path | None:
+    fig, axes = plt.subplots(2, 2, figsize=(10, 8.6))
+    plotted = 0
+    for ax, exp in zip(axes.ravel(), EXPERIMENTS):
+        p = results_root / exp / f"seed{seed}" / "metrics_test.json"
+        if not p.exists():
+            ax.axis("off")
+            continue
+        m = json.loads(p.read_text(encoding="utf-8"))
+        sns.heatmap(
+            np.asarray(m["confusion_matrix"]),
+            annot=True,
+            fmt="d",
+            cmap="Blues",
+            cbar=False,
+            xticklabels=LABELS,
+            yticklabels=LABELS,
+            ax=ax,
+        )
+        ax.set_title(f"{EXP_NAMES.get(exp, exp)}")
+        ax.set_xlabel("预测")
+        ax.set_ylabel("真实")
+        plotted += 1
+    if not plotted:
+        plt.close(fig)
+        return None
+    fig.suptitle(f"四组实验 test 混淆矩阵（seed {seed}）", y=1.02)
+    return save_fig(fig, path)
+
+
+def plot_loss_curves(results_root: Path, path: str | Path) -> Path | None:
+    fig, axes = plt.subplots(1, 2, figsize=(11, 4.4))
+    plotted = False
+    for exp in ["bert_ce", "finbert_ce", "finbert_focal"]:
+        train_curves, eval_curves = [], []
+        for seed in (42, 43, 44):
+            p = results_root / exp / f"seed{seed}" / "train_log.csv"
+            if not p.exists():
+                continue
+            log = pd.read_csv(p, encoding="utf-8-sig")
+            tr = log.dropna(subset=["loss"])[["epoch", "loss"]].groupby("epoch")["loss"].mean()
+            ev = log.dropna(subset=["eval_loss"])[["epoch", "eval_loss"]].groupby("epoch")["eval_loss"].mean()
+            train_curves.append(tr)
+            eval_curves.append(ev)
+        if not train_curves:
+            continue
+        train = pd.concat(train_curves, axis=1).mean(axis=1)
+        ev = pd.concat(eval_curves, axis=1).mean(axis=1)
+        axes[0].plot(train.index, train.values, marker="o", label=EXP_NAMES[exp])
+        axes[1].plot(ev.index, ev.values, marker="o", label=EXP_NAMES[exp])
+        plotted = True
+    if not plotted:
+        plt.close(fig)
+        return None
+    axes[0].set_title("训练 loss（3 seeds 平均）")
+    axes[0].set_xlabel("epoch")
+    axes[0].set_ylabel("train loss")
+    axes[1].set_title("验证 loss（3 seeds 平均）")
+    axes[1].set_xlabel("epoch")
+    axes[1].set_ylabel("eval loss")
+    axes[0].legend()
+    axes[1].legend()
+    return save_fig(fig, path)
+
+
+def plot_dev_vs_test(results_root: Path, path: str | Path) -> Path | None:
+    rows = []
+    for exp in EXPERIMENTS:
+        dev_path = results_root / exp / "summary_dev.csv"
+        if not dev_path.exists():
+            continue
+        dev = pd.read_csv(dev_path, encoding="utf-8-sig")["macro_f1"].mean()
+        test_path = results_root / "test_summary_mean.csv"
+        test = np.nan
+        if test_path.exists():
+            t = pd.read_csv(test_path, encoding="utf-8-sig").set_index("experiment")
+            if exp in t.index:
+                test = float(t.loc[exp, "macro_f1_mean"])
+        rows.append({"experiment": EXP_NAMES.get(exp, exp), "dev": dev, "test": test})
+    if not rows:
+        return None
+    df = pd.DataFrame(rows).set_index("experiment")
+    fig, ax = plt.subplots(figsize=(9, 4.4))
+    df.plot(kind="bar", ax=ax, color=["#4c72b0", "#c44e52"])
+    ax.set_ylim(0, 0.8)
+    ax.set_ylabel("Macro-F1")
+    ax.set_title("dev 与 test Macro-F1 对比")
+    ax.set_xlabel("")
+    for container in ax.containers:
+        ax.bar_label(container, fmt="%.3f", fontsize=8, padding=2)
+    ax.legend(["dev", "test"])
+    return save_fig(fig, path)
+
+
 def load_json(path: Path) -> dict | None:
     if not path.exists():
         print(f"[跳过] 找不到 {path}")
@@ -239,6 +386,23 @@ def main(argv: list[str] | None = None) -> int:
     if tuning_path.exists():
         tuning = pd.read_csv(tuning_path, encoding="utf-8-sig")
         print(plot_tuning(tuning, args.figures_dir / "06_svm_dev_tuning.png"))
+
+    test_mean_path = args.results_root / "test_summary_mean.csv"
+    if test_mean_path.exists():
+        mean_df = pd.read_csv(test_mean_path, encoding="utf-8-sig")
+        print(plot_test_comparison(mean_df, args.figures_dir / "07_test_macro_f1.png"))
+        heatmap = plot_test_per_class_heatmap(args.results_root, args.figures_dir / "08_test_per_class_f1.png")
+        if heatmap:
+            print(heatmap)
+        grid = plot_test_confusion_grid(args.results_root, args.figures_dir / "09_test_confusion_matrices.png")
+        if grid:
+            print(grid)
+        curves = plot_loss_curves(args.results_root, args.figures_dir / "10_train_eval_loss.png")
+        if curves:
+            print(curves)
+        dev_test = plot_dev_vs_test(args.results_root, args.figures_dir / "11_dev_vs_test.png")
+        if dev_test:
+            print(dev_test)
 
     print(f"figures: {args.figures_dir}")
     print(f"tables:  {args.tables_dir}")

@@ -1,0 +1,18 @@
+{
+  "experiment": "bert_ce",
+  "model": "bert-base-chinese",
+  "loss": "ce",
+  "gamma": null,
+  "alpha": null,
+  "seed": 44,
+  "learning_rate": 5e-05,
+  "num_epochs": 4,
+  "batch_size": 32,
+  "max_len": 96,
+  "n_train": 2574,
+  "n_dev": 551,
+  "elapsed_sec": 58.4,
+  "test_evaluated": false,
+  "git_commit": "85db40f",
+  "generated_at_utc": "2026-11-29T08:40:54+00:00"
+}

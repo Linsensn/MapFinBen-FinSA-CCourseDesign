@@ -4,23 +4,24 @@
 
 ```text
 results/
-├── svm/
-│   ├── summary_dev.csv / summary_dev.json
-│   ├── train_svm.log
-│   ├── tuning_seed42/
-│   │   ├── tuning_dev.csv
-│   │   ├── best_config.json
-│   │   └── run_meta.json
-│   └── seed42/ seed43/ seed44/
-│       ├── metrics_dev.json
-│       ├── predictions_dev.csv
-│       ├── classification_report_dev.csv
-│       ├── confusion_matrix_dev.csv
-│       └── run_meta.json
-├── figures/        # 一键图表输出（提交包中会复制到 results/figures）
-└── tables/         # 报告表格（提交包中会复制到 results/tables）
+├── svm/  bert_ce/  finbert_ce/  finbert_focal/
+│   ├── summary_dev.csv
+│   ├── seed42/ seed43/ seed44/
+│   │   ├── metrics_dev.json
+│   │   ├── train_log.csv（Transformer）
+│   │   ├── metrics_test.json
+│   │   ├── test_predictions.csv
+│   │   └── bad_cases_test.csv
+├── recipe.json                  # BERT-base dev 选出的共享 recipe
+├── finbert_focal/focal_recipe.json
+├── test_summary.csv             # 每组每 seed 的 test 指标
+├── test_summary_mean.csv        # 3 seeds mean±std
+├── test_mcnemar.csv
+├── TEST_LOCK.json               # test 只评一次的锁
+├── figures/                     # 一键图表
+└── tables/                      # 报告表格
 ```
 
-- 当前只有 SVM 的 **dev** 结果；test 在 M3 才评估。
+- 四组实验都已完成 dev 与 test；test 结果已锁定。
 - `model.joblib`、Transformer checkpoint 等权重文件由 `.gitignore` 排除，不进入提交包。
 - 最终提交前运行 `python scripts/make_submission.py`，会把本目录复制到 `submission/课程设计-第03组/源代码/results/`。

@@ -2,7 +2,7 @@
 
 郑州大学《自然语言处理》课程设计（选题 16）：**中文金融情感分析**，基于 CCL 2026 MapFinBen / MapFinSA 中文子集，完成传统机器学习基线、中文 BERT、金融领域预训练 BERT 与 Focal Loss 的对照消融实验，并附带 Gradio 推理 Demo、评测/绘图脚本与课程设计报告。
 
-> **当前状态：M1（评测骨架 + SVM 基线）已完成。** 数据、划分、环境与 SVM dev 结果已可复现；BERT/FinBERT/Focal 训练与最终 test 评估尚未开始。
+> **当前状态：M3（四组实验 + 最终 test）已完成。** SVM、BERT-base、FinBERT、FinBERT+Focal 均完成 3 seeds 的 dev 调参与最终 test 评估；test 已加锁，不重复评估。
 
 ## 1. 任务与数据（重要说明）
 
@@ -70,25 +70,46 @@ SVM 调参结果（dev Macro-F1）：char n-gram 明显优于 jieba 词 n-gram�
 
 ![SVM dev 混淆矩阵](report/figures/03_svm_dev_confusion_matrix.png)
 
-## 5. 计划中的实验（4 组，标准版）
+## 5. M2/M3：四组实验与最终 test
 
-| 组 | 模型 | 目的 |
-|---|---|---|
-| ① | SVM + TF-IDF | 传统稀疏特征基线；char/word n-gram 在 dev 上选一个 |
-| ② | `bert-base-chinese` + CE | 通用中文 BERT 基线 |
-| ③ | `Langboat/mengzi-bert-base-fin` + CE | 金融领域预训练增益；与②同 tokenizer/vocab/结构 |
-| ④ | 同③ + Focal Loss | 少数类/难样本损失对照；gamma/alpha 仅在 dev 上调 |
+```powershell
+# ② BERT-base：先选共享 recipe，再跑 3 seeds
+python -m src.train_transformer --config configs/bert_ce.yaml --mode tune_recipe --force
+python -m src.train_transformer --config configs/bert_ce.yaml --mode final --seeds 42 43 44 --force
 
-- ②③④ 共用同一训练 recipe，避免“调参差异”混入消融；④只改损失。
-- 3 个随机种子：42 / 43 / 44；报告 mean±std、bootstrap 95% CI、McNemar。
-- test 只在全部调参结束后评一次，并由 `TEST_LOCK.json` 防重复评估。
+# ③ FinBERT：复用 recipe
+python -m src.train_transformer --config configs/finbert_ce.yaml --mode final --seeds 42 43 44 --force
+
+# ④ FinBERT+Focal：先搜 gamma/alpha，再跑 3 seeds
+python -m src.train_transformer --config configs/finbert_focal.yaml --mode tune_focal --force
+python -m src.train_transformer --config configs/finbert_focal.yaml --mode final --seeds 42 43 44 --force
+
+# 全部调参结束后，test 只评一次
+python -m src.evaluate_test --seeds 42 43 44
+```
+
+最终 test（550 条，3 seeds mean±std）：
+
+| 组 | 模型 | Macro-F1 | Weighted-F1 | Accuracy | 中性 F1 |
+|---|---|---:|---:|---:|---:|
+| ① | SVM+TF-IDF | 0.499±0.010 | 0.558 | 0.606 | 0.143 |
+| ② | BERT-base-chinese+CE | 0.574±0.016 | 0.616 | 0.627 | 0.315 |
+| ③ | Mengzi-BERT-base-fin+CE | 0.583±0.010 | 0.623 | 0.630 | 0.346 |
+| ④ | Mengzi-BERT-base-fin+Focal | 0.591±0.007 | 0.624 | 0.624 | 0.393 |
+
+- 共享 recipe：BERT-base dev 上选中 `lr=5e-5`、4 epochs，冻结给③④。
+- Focal 只在 dev 上选：`γ=0.5`、`α=inverse_freq`。
+- McNemar：②vs③ p=0.184，③vs④ p=0.500，①vs② p=0.712，均不显著；报告里按“方向一致但证据有限”写。
+- test 结果在 `results/TEST_LOCK.json` 锁定后不再重评。
+
+![四组 test Macro-F1](report/figures/07_test_macro_f1.png)
 
 ## 6. 目录结构
 
 ```text
 configs/        YAML 配置（base/svm/bert_ce/finbert_ce/finbert_focal/demo）
 data/           下载、清洗、划分、数据卡；raw/processed 不入 Git
-src/            数据预处理、训练、画图、指标和模型（运行代码都在这里）
+src/            数据预处理、SVM/Transformer 训练、test 评估、画图、指标
 scripts/        只放本地生成论文/PPT/贡献记录/提交包的工具，不随提交包
 tests/          单元测试（pytest），不是数据的 test split
 results/        每组每 seed 的指标、预测、日志；模型权重不入 Git
@@ -107,7 +128,7 @@ report/         课程设计报告、课程论文、图表、6 份个人论文�
 - 课程要求保存预测文件与评价结果；评测脚本会输出 `test_predictions.csv`、`metrics.json`、混淆矩阵和日志。
 - 课程论文初稿：[202315000822-刘欣然-课程论文-初稿.docx](<report/202315000822-刘欣然-课程论文-初稿.docx>)
 - 成员贡献记录（3 套分工方案）：[课程设计-第03组-成员贡献记录.xlsx](<submission/课程设计-第03组/课程设计-第03组-成员贡献记录.xlsx>)
-- 阶段汇报 PPT（M1 版）：[课程设计-第03组-汇报PPT.pptx](<submission/课程设计-第03组/课程设计-第03组-汇报PPT.pptx>)
+- 阶段汇报 PPT（M3 版）：[课程设计-第03组-汇报PPT.pptx](<submission/课程设计-第03组/课程设计-第03组-汇报PPT.pptx>)
 
 ## 8. 引用
 

@@ -1,7 +1,6 @@
 # -*- coding: utf-8 -*-
 # 本文件：按期刊模板版式生成课程论文初稿（DOCX）。
-# 说明：只写 M0/M1 已经得到的数据和 SVM 结果；BERT/FinBERT/Focal 与 test 数字
-#       先用“待补”占位，等 M2/M3 跑完再替换，不能编数据。
+# 说明：数据、SVM、BERT、FinBERT、Focal 和最终 test 结果都已跑完，直接写入真实数字。
 
 from __future__ import annotations
 
@@ -212,7 +211,9 @@ def build_doc() -> Document:
         "四组受控对照实验，统一数据划分和评价指标，以 Macro-F1 为首要指标。"
         "已完成的数据分析与 SVM 基线表明：字符 n-gram 优于词级特征，"
         "dev Macro-F1 为 0.557±0.007；中性类召回仅 0.139，是 Macro-F1 的主要瓶颈。"
-        "BERT/FinBERT/Focal Loss 的对照结果和最终 test 评估将在后续版本补齐。"
+        "最终 test 上，SVM、BERT-base、FinBERT、FinBERT+Focal 的 Macro-F1 分别为 "
+        "0.499±0.010、0.574±0.016、0.583±0.010、0.591±0.007；Focal Loss 将中性类 F1 "
+        "从 0.346 提升到 0.393，但 McNemar 检验未达到显著。"
     )
     p = doc.add_paragraph()
     p.alignment = WD_ALIGN_PARAGRAPH.JUSTIFY
@@ -436,9 +437,10 @@ def build_doc() -> Document:
         doc,
         "SVM 在 train 上拟合，在 dev 上比较特征、C 与 class_weight；"
         "选中配置后，用同一配置在 seed 42/43/44 下重复校准与评估。"
-        "BERT/FinBERT/Focal 计划使用 max_len=96、batch=32、学习率搜索 {2e-5, 3e-5, 5e-5}、"
-        "epoch 3–5、warmup ratio 0.1、weight decay 0.01、early stopping patience 2，"
-        "按 dev Macro-F1 选择检查点。具体选中的超参数在 M2 完成后填入。",
+        "BERT/FinBERT/Focal 使用 max_len=96、batch=32、warmup ratio 0.1、weight decay 0.01、"
+        "early stopping patience 2；先在 BERT-base 的 dev 上比较学习率 {2e-5, 3e-5, 5e-5}，"
+        "选中 5e-5、4 epochs 后冻结给③④。Focal Loss 只在 dev 上搜索 γ∈{0.5,1,2} 与 "
+        "α∈{None, inverse_freq}，最终选中 γ=0.5、α=inverse_freq。",
     )
     add_h2(doc, "5.3  评价指标")
     add_paragraph(
@@ -491,10 +493,11 @@ def build_doc() -> Document:
     add_h2(doc, "6.2  BERT / FinBERT / Focal Loss 对照")
     add_paragraph(
         doc,
-        "截至本文初稿，②③④三组 Transformer 实验尚在 M2 阶段，最终 test 评估留到 M3；"
-        "因此表4只给出实验设计，表5的结果单元格标记为“待补”，不填入任何推测数字。"
-        "完成后将用同一 test、同一评价脚本一次性评估，并报告三个种子的 mean±std、"
-        "Bootstrap 95% CI 与 McNemar p 值。",
+        "四组实验在本地 test=550 上各跑 3 个 seed，结果如表5所示。"
+        "SVM 的 test Macro-F1 只有 0.499±0.010；BERT-base 提升到 0.574±0.016，"
+        "FinBERT 为 0.583±0.010，FinBERT+Focal 为 0.591±0.007。"
+        "从②到③的领域预训练增益约 0.010，从③到④的 Focal Loss 增益约 0.008，"
+        "方向与预期一致，但幅度都不大。",
     )
     add_caption(doc, "表4  四组受控实验设计", bold=True)
     add_table(
@@ -507,16 +510,34 @@ def build_doc() -> Document:
             ["④", "Mengzi-BERT-base-fin", "Focal", "损失函数对照"],
         ],
     )
-    add_caption(doc, "表5  Transformer 对照结果（待 M2/M3 填入）", bold=True)
+    add_caption(doc, "表5  四组实验 test 结果（3 seeds，mean±std）", bold=True)
     add_table(
         doc,
         ["组", "Macro-F1", "Weighted-F1", "Accuracy", "中性 F1"],
         [
-            ["② BERT+CE", "待补", "待补", "待补", "待补"],
-            ["③ FinBERT+CE", "待补", "待补", "待补", "待补"],
-            ["④ FinBERT+Focal", "待补", "待补", "待补", "待补"],
+            ["① SVM", "0.499±0.010", "0.558", "0.606", "0.143"],
+            ["② BERT+CE", "0.574±0.016", "0.616", "0.627", "0.315"],
+            ["③ FinBERT+CE", "0.583±0.010", "0.623", "0.630", "0.346"],
+            ["④ FinBERT+Focal", "0.591±0.007", "0.624", "0.624", "0.393"],
         ],
     )
+    add_figure(doc, FIG_DIR / "07_test_macro_f1.png", "图3  四组实验 test Macro-F1（mean±std）", width_cm=7.7)
+    add_paragraph(
+        doc,
+        "从表5看，Focal Loss 的主要作用集中在少数类：中性类 F1 从 FinBERT 的 0.346 "
+        "提高到 0.393，中性召回从 0.317 提高到 0.409；但 Accuracy 从 0.630 略降到 0.624，"
+        "说明它是用一部分整体准确率换中性类识别。McNemar 检验显示，"
+        "②→③的 p=0.184、③→④的 p=0.500、①→②的 p=0.712，均未达到 0.05 显著水平；"
+        "在 550 条本地 test 上，这些提升只能视为“方向一致但证据有限”，不能过度声称领域预训练或 Focal Loss 必然更优。",
+    )
+    add_figure(doc, FIG_DIR / "10_train_eval_loss.png", "图4  ③④的训练/验证 loss 曲线", width_cm=7.7)
+    add_paragraph(
+        doc,
+        "图4中验证 loss 在 2 个 epoch 后开始回升，而 dev Macro-F1 仍在提高，说明模型在后半程更偏向拟合训练集；"
+        "这也是 dev 与 test 存在约 0.03–0.04 差距的原因之一。FinBERT+Focal 的验证 loss 整体低于 FinBERT+CE，"
+        "与其更高的中性 F1 一致，但 test 上的差异仍不显著。",
+    )
+    add_figure(doc, FIG_DIR / "09_test_confusion_matrices.png", "图5  四组实验 test 混淆矩阵（seed 42）", width_cm=7.7)
     add_h2(doc, "6.3  错例分析")
     add_paragraph(
         doc,
@@ -535,15 +556,23 @@ def build_doc() -> Document:
         "这些组已被整组删除。剩余数据中仍可能存在语义近重复、反讽和主观边界差异，"
         "因此错例分析必须把“模型错”与“标注本身可争议”分开，不能把所有错误都归因于模型。",
     )
+    add_paragraph(
+        doc,
+        "在最终 test 上，Focal 模型仍会把“买点已现，明天应该能小赚”判为积极、"
+        "把“卖还要大跌”判为消极；这些句子中的“买”“卖”“赚”“跌”触发了情感词，"
+        "但原标注认为它们只是操作描述，属于中性。另有“真的牛逼，板块每天涨幅倒数”"
+        "被判为积极，模型抓住了“牛逼”而忽略了后半句的转折。这类错误说明，"
+        "剩余差距主要来自金融操作语境中的反讽、转折和中性边界，而不是简单的模型容量不足。",
+    )
     add_h2(doc, "6.4  讨论与局限")
     add_paragraph(
         doc,
-        "当前结果说明，中文股吧短文本的情感分类并不是“中性多、准确率虚高”的简单问题；"
-        "相反，中性类少而难，SVM 倾向把中性推向两极，Macro-F1 因此明显低于 Accuracy。"
-        "这为后续 BERT/FinBERT 提供了一个明确的检验点：更好的上下文表示是否能提升中性召回；"
-        "Focal Loss 则要观察它是否在提升中性 F1 的同时牺牲消极/积极 F1。"
+        "最终结果说明，中文股吧短文本的情感分类并不是“中性多、准确率虚高”的简单问题；"
+        "相反，中性类少而难，SVM 倾向把中性推向两极，test Macro-F1 只有 0.499，中性 F1 仅 0.143。"
+        "BERT/FinBERT 把中性 F1 提升到 0.315/0.346，Focal Loss 进一步到 0.393，"
+        "说明上下文表示和损失函数都能缓解“中性被忽略”，但 McNemar 检验不显著，提升幅度仍有限。"
         "本文的局限包括：官方 test 未公开，本地 test 只有 550 条；中文子集是股吧短文本，"
-        "结论不能直接外推到财报或新闻；标签噪声和近重复仍然存在；Transformer 与最终 test 结果尚未完成。",
+        "结论不能直接外推到财报或新闻；标签噪声和近重复仍然存在；3 个 seed 的方差也较大。",
     )
 
     # ------------------------------ 7 结论 ------------------------------
@@ -552,10 +581,16 @@ def build_doc() -> Document:
         doc,
         "本文围绕 CCL 2026 MapFinBen/MapFinSA 中文子集，完成了数据过滤、标签规范化、"
         "完全重复与近重复组划分，构建了 3,675 条中文股吧短文本的可复现实验集，"
-        "并实现了 SVM+TF-IDF 基线。SVM 的 dev Macro-F1 为 0.557±0.007，"
-        "中性类 Recall 仅 0.139，说明中性边界和短文本上下文是主要难点。"
-        "后续工作将完成 BERT-base-chinese、Mengzi-BERT-base-fin 与 Focal Loss 的受控对照，"
-        "在冻结全部调参后一次性评估本地 test，并结合混淆矩阵、置信区间和错例分析给出最终结论。",
+        "并在同一划分上比较了 SVM+TF-IDF、BERT-base、Mengzi-BERT-base-fin 和 Focal Loss 四组方法。"
+        "本地 test 上，四组 Macro-F1 依次为 0.499±0.010、0.574±0.016、0.583±0.010、0.591±0.007；"
+        "Focal Loss 对中性类最有效，把中性 F1 从 0.346 提升到 0.393、中性召回从 0.317 提升到 0.409，"
+        "但整体差异未达到 McNemar 显著水平。",
+    )
+    add_paragraph(
+        doc,
+        "后续可以扩大本地评估集或做交叉验证，增加 seed 数量，并尝试类别重采样、阈值调整、"
+        "领域继续预训练和更强的中文金融预训练模型；同时需要更细致地标注反讽、隐含情感和中性边界，"
+        "以降低标签噪声对结论的影响。",
     )
     add_paragraph(
         doc,

@@ -26,6 +26,7 @@ hf_cache/
 # but never commit model weights or checkpoints.
 outputs/
 results/**/model.joblib
+results/**/model/
 results/**/*.pt
 results/**/*.pth
 results/**/*.bin
