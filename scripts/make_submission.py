@@ -54,6 +54,7 @@ def main() -> int:
 
     copy_file("README.md")
     copy_file("requirements.txt")
+    copy_file("demo.py")
     copy_file("data/README.md")
     copy_file("data/download.py")
     copy_file("data/data_card.md")

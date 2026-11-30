@@ -13,9 +13,10 @@
 │   │   ├── README.md
 │   │   ├── data_card.md / data_card.json
 │   │   └── splits/zh_group_split_seed42.{json,csv}
-│   ├── src/              # 数据预处理、SVM、画图、指标
+│   ├── src/              # 数据预处理、SVM/Transformer、评估、画图、指标
 │   ├── configs/
-│   └── results/          # 指标、预测、混淆矩阵、训练日志；不含模型权重
+│   ├── results/          # 指标、预测、混淆矩阵、训练日志；不含模型权重
+│   └── demo.py           # Gradio 单文件推理入口
 ├── 课程设计-第03组-汇报PPT.pptx
 └── 课程设计-第03组-成员贡献记录.xlsx
 ```
@@ -51,6 +52,7 @@ python -m src.train_transformer --config configs/finbert_focal.yaml --mode tune_
 python -m src.train_transformer --config configs/finbert_focal.yaml --mode final --seeds 42 43 44 --force
 python -m src.evaluate_test --seeds 42 43 44
 python -m src.make_figures --seed 42
+python demo.py
 ```
 
 `tests/` 和论文/PPT/成员贡献记录的生成脚本只保留在 Git 仓库里，不放进提交包；提交包只放运行项目需要的 `src/`。

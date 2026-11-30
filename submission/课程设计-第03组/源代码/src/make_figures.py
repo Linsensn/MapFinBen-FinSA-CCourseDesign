@@ -96,6 +96,14 @@ def plot_length_hist(df: pd.DataFrame, path: str | Path) -> Path:
     return save_fig(fig, path)
 
 
+def confusion_annotations(cm: Sequence[Sequence[int]]) -> np.ndarray:
+    # 每个格子同时写绝对数量和该真实类别的行百分比
+    arr = np.asarray(cm, dtype=int)
+    row_sums = arr.sum(axis=1, keepdims=True)
+    pct = np.divide(arr * 100.0, row_sums, out=np.zeros_like(arr, dtype=float), where=row_sums > 0)
+    return np.array([[f"{int(arr[i, j])}\n{pct[i, j]:.1f}%" for j in range(arr.shape[1])] for i in range(arr.shape[0])])
+
+
 def plot_confusion_matrix(
     cm: Sequence[Sequence[int]],
     path: str | Path,
@@ -103,11 +111,11 @@ def plot_confusion_matrix(
     labels: Sequence[str] = LABELS,
 ) -> Path:
     cm_arr = np.asarray(cm, dtype=int)
-    fig, ax = plt.subplots(figsize=(5.6, 4.8))
+    fig, ax = plt.subplots(figsize=(5.8, 4.9))
     sns.heatmap(
         cm_arr,
-        annot=True,
-        fmt="d",
+        annot=confusion_annotations(cm_arr),
+        fmt="",
         cmap="Blues",
         cbar=True,
         xticklabels=list(labels),
@@ -224,10 +232,11 @@ def plot_test_confusion_grid(results_root: Path, path: str | Path, seed: int = 4
             ax.axis("off")
             continue
         m = json.loads(p.read_text(encoding="utf-8"))
+        cm = np.asarray(m["confusion_matrix"])
         sns.heatmap(
-            np.asarray(m["confusion_matrix"]),
-            annot=True,
-            fmt="d",
+            cm,
+            annot=confusion_annotations(cm),
+            fmt="",
             cmap="Blues",
             cbar=False,
             xticklabels=LABELS,

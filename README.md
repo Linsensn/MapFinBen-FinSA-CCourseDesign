@@ -2,7 +2,7 @@
 
 郑州大学《自然语言处理》课程设计（选题 16）：**中文金融情感分析**，基于 CCL 2026 MapFinBen / MapFinSA 中文子集，完成传统机器学习基线、中文 BERT、金融领域预训练 BERT 与 Focal Loss 的对照消融实验，并附带 Gradio 推理 Demo、评测/绘图脚本与课程设计报告。
 
-> **当前状态：M3（四组实验 + 最终 test）已完成。** SVM、BERT-base、FinBERT、FinBERT+Focal 均完成 3 seeds 的 dev 调参与最终 test 评估；test 已加锁，不重复评估。
+> **当前状态：M4（Demo、报告、提交包）已完成。** 四组实验、最终 test、Gradio Demo、小组报告和 6 份个人论文模板均已产出；test 已加锁，不重复评估。
 
 ## 1. 任务与数据（重要说明）
 
@@ -104,6 +104,19 @@ python -m src.evaluate_test --seeds 42 43 44
 
 ![四组 test Macro-F1](report/figures/07_test_macro_f1.png)
 
+### M4：Demo、报告与提交包
+
+```powershell
+# Gradio 单文件 Demo（默认 FinBERT+Focal seed42）
+python demo.py
+```
+
+- Demo：[`demo.py`](demo.py)
+- 小组报告：[`report/课程设计报告.md`](report/课程设计报告.md)
+- 6 份个人论文模板：[`report/individual_papers/`](report/individual_papers/README.md)
+- 分工说明：[`report/分工与贡献.md`](report/分工与贡献.md)
+- 提交包：[`submission/课程设计-第03组/`](submission/课程设计-第03组/README.md)
+
 ## 6. 目录结构
 
 ```text
@@ -113,11 +126,11 @@ src/            数据预处理、SVM/Transformer 训练、test 评估、画图�
 scripts/        只放本地生成论文/PPT/贡献记录/提交包的工具，不随提交包
 tests/          单元测试（pytest），不是数据的 test split
 results/        每组每 seed 的指标、预测、日志；模型权重不入 Git
-demo.py         Gradio 单文件推理入口
+demo.py         Gradio 单文件推理入口（标签 + 三类置信度）
 report/         课程设计报告、课程论文、图表、6 份个人论文模板/分工
 ```
 
-> **目录说明**：运行项目只需要 `src/`、`configs/`、`data/`、`results/`；`tests/` 和 `scripts/` 只留在 Git 仓库做开发自检和生成材料，不放进课程提交包。提交包里的 `源代码/` 只保留 `src/`、`configs/`、`results/`、`README.md`、`requirements.txt` 和 `data/README.md`（外加数据卡和 split 清单）。
+> **目录说明**：运行项目只需要 `src/`、`configs/`、`data/`、`results/`、`demo.py`；`tests/` 和 `scripts/` 只留在 Git 仓库做开发自检和生成材料，不放进课程提交包。提交包里的 `源代码/` 保留 `src/`、`configs/`、`results/`、`demo.py`、`README.md`、`requirements.txt`、`data/README.md`（外加数据卡和 split 清单）。
 
 > **代码注释约定**：每个 `.py` 文件开头用中文说明这个文件做什么；只在关键步骤写一行中文注释，变量名和函数名保留英文，方便对应论文里的术语。
 
@@ -126,9 +139,9 @@ report/         课程设计报告、课程论文、图表、6 份个人论文�
 - 课程文档要求每组不超过 5 人；本项目按用户确认的 **6 人已获批准** 执行，分工与个人贡献会写入 `report/分工与贡献.md`。
 - 课程要求每人提交一篇按《郑州大学学报（工学版）》模板排版的 PDF 论文；本项目提供 1 份小组 Markdown 报告 + 6 份个人论文模板/共享结果，个人论文由成员独立撰写。
 - 课程要求保存预测文件与评价结果；评测脚本会输出 `test_predictions.csv`、`metrics.json`、混淆矩阵和日志。
-- 课程论文初稿：[202315000822-刘欣然-课程论文-初稿.docx](<report/202315000822-刘欣然-课程论文-初稿.docx>)
+- 课程论文（最终 PDF）：[202315000822-刘欣然-课程论文.pdf](<report/202315000822-刘欣然-课程论文.pdf>)；可编辑 DOCX：[202315000822-刘欣然-课程论文.docx](<report/202315000822-刘欣然-课程论文.docx>)
 - 成员贡献记录（3 套分工方案）：[课程设计-第03组-成员贡献记录.xlsx](<submission/课程设计-第03组/课程设计-第03组-成员贡献记录.xlsx>)
-- 阶段汇报 PPT（M3 版）：[课程设计-第03组-汇报PPT.pptx](<submission/课程设计-第03组/课程设计-第03组-汇报PPT.pptx>)
+- 汇报 PPT（M3/M4 版）：[课程设计-第03组-汇报PPT.pptx](<submission/课程设计-第03组/课程设计-第03组-汇报PPT.pptx>)
 
 ## 8. 引用
 
