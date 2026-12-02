@@ -1,6 +1,15 @@
-# -*- coding: utf-8 -*-
-# 本文件：按期刊模板版式生成课程论文初稿（DOCX）。
-# 说明：数据、SVM、BERT、FinBERT、Focal 和最终 test 结果都已跑完，直接写入真实数字。
+"""配套 · 命令行入口
+文件：scripts/make_paper_docx.py
+
+按期刊模板版式生成课程论文初稿（DOCX），把数据划分、SVM/BERT/FinBERT/Focal 实验结果和 test 评估数字写入正文与表格。
+与 results/ 下的真实指标配合；生成后可转为 PDF 供提交。
+
+用法：
+  python scripts/make_paper_docx.py
+
+输出（report/ 下）：
+  202315000822-刘欣然-课程论文-初稿.docx（以及复制的最终版 .docx/.pdf）。
+"""
 
 from __future__ import annotations
 

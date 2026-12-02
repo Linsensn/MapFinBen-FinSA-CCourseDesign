@@ -1,7 +1,17 @@
-# -*- coding: utf-8 -*-
-# 本文件：单文件 Gradio 推理 Demo，输入一段中文金融文本，输出标签和三类置信度。
-# 运行：python demo.py
-# 说明：默认加载 dev Macro-F1 最好的 FinBERT+Focal（seed 42）；test 不参与模型选择。
+"""配套 · 命令行入口
+文件：demo.py
+
+单文件 Gradio 推理 Demo，输入一段中文金融文本，输出预测标签和三类置信度。
+默认加载 results/finbert_focal/seed42/model（FinBERT+Focal）；支持 --backend svm 切换到 SVM 模型；test 数据不参与模型选择。
+
+用法：
+  python demo.py                      # 启动 Gradio 网页（默认 http://127.0.0.1:7860）
+  python demo.py --self-test          # 不启动网页，只跑一条测试文本
+  python demo.py --backend svm        # 使用 SVM 后端
+  python demo.py --port 8080          # 指定端口
+
+输出：本地 Gradio 网页界面，显示预测标签与消极/中性/积极三类置信度；不生成数据文件。
+"""
 
 from __future__ import annotations
 

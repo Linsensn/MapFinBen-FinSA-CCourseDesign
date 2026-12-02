@@ -1,6 +1,15 @@
-# -*- coding: utf-8 -*-
-# 本文件：生成第03组最终汇报 PPT。
-# 说明：按最终的长度分层数据与四组 test 结果生成表格和图。
+"""配套 · 命令行入口
+文件：scripts/make_ppt.py
+
+生成第03组最终汇报 PPT，把长度分层数据划分和四组 test 结果做成表格与图表插入幻灯片。
+与 report/figures/ 下的图片及 results/ 下的真实指标配合；本文件不做模型训练。
+
+用法：
+  python scripts/make_ppt.py
+
+输出（submission/课程设计-第03组/ 下）：
+  课程设计-第03组-汇报PPT.pptx。
+"""
 
 from __future__ import annotations
 

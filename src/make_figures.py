@@ -1,6 +1,18 @@
-# -*- coding: utf-8 -*-
-# 本文件：画数据分布图、SVM 混淆矩阵和调参图。
-# 说明：一个文件里同时放画图函数和 main，不再单独拆 src/plots.py。
+"""配套 · 命令行入口
+文件：src/make_figures.py
+
+生成所有报告用图表：数据长度分布、SVM dev 调参条形图、SVM dev 混淆矩阵、四组 test 混淆矩阵网格、训练/验证 loss 曲线、dev 与 test 对比图等。
+与 src/metrics.py 读取结果文件；本文件只负责绘图，不改动模型或数据。
+
+用法：
+  python -m src.make_figures --seed 42
+  python -m src.make_figures --figures-dir report/figures
+
+输出（report/figures/ 下，默认）：
+  01_length_distribution.png、02_label_distribution.png、03_svm_dev_confusion_matrix.png、
+  06_svm_dev_tuning.png、07_test_macro_f1.png、09_test_confusion_matrices.png、
+  10_train_eval_loss.png、11_dev_vs_test.png 等。
+"""
 
 from __future__ import annotations
 

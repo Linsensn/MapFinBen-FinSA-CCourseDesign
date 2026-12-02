@@ -1,7 +1,19 @@
-# -*- coding: utf-8 -*-
-# 本文件：BERT-base / FinBERT / FinBERT+Focal 的微调入口。
-# 运行：python -m src.train_transformer --config configs/bert_ce.yaml --mode final
-# 说明：②③④ 共用同一套训练超参（由 BERT-base 在 dev 上选一次），④只换损失函数。
+"""配套 · 命令行入口
+文件：src/train_transformer.py
+
+BERT-base / FinBERT / FinBERT+Focal 的微调入口，支持 tune_recipe / tune_focal / final 三种模式。
+与 src/losses.py（Focal Loss）、src/metrics.py（指标）、src/data.py（数据加载）配合；②③④ 共用 BERT-base 在 dev 上选出的超参，④只换损失函数。
+
+用法：
+  python -m src.train_transformer --config configs/bert_ce.yaml --mode tune_recipe --force
+  python -m src.train_transformer --config configs/bert_ce.yaml --mode final --seeds 42 43 44 --force
+  python -m src.train_transformer --config configs/finbert_focal.yaml --mode tune_focal --force
+  python -m src.train_transformer --config configs/finbert_focal.yaml --mode final --seeds 42 43 44 --force
+
+输出（results/<experiment>/ 下）：
+  seed42/43/44/model、train_log.csv、metrics_dev.json、summary_dev.csv、run_meta.json；
+  tuning/ 下的调参结果；results/recipe.json、results/finbert_focal/focal_recipe.json。
+"""
 
 from __future__ import annotations
 

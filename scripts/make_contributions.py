@@ -1,5 +1,15 @@
-# -*- coding: utf-8 -*-
-# 本文件：生成 6 人小组的成员贡献记录，里面放 3 套分工方案。
+"""配套 · 命令行入口
+文件：scripts/make_contributions.py
+
+生成 6 人小组的成员贡献记录 Excel，包含推荐流水线方案和两套备选分工方案。
+本文件只生成贡献记录，不涉及模型或数据处理。
+
+用法：
+  python scripts/make_contributions.py
+
+输出（submission/课程设计-第03组/ 下）：
+  课程设计-第03组-成员贡献记录.xlsx。
+"""
 
 from __future__ import annotations
 

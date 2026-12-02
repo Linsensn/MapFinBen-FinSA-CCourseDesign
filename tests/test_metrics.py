@@ -1,5 +1,14 @@
-# -*- coding: utf-8 -*-
-# 本文件：检查指标、bootstrap 和 McNemar 的计算是否正常。
+"""配套 · 命令行入口
+文件：tests/test_metrics.py
+
+检查三分类指标、bootstrap 置信区间和 McNemar 检验的计算是否正常。
+与 src/metrics.py 配合；本文件只做断言检查，不修改数据或模型。
+
+用法：
+  python -m pytest tests/test_metrics.py -q
+
+输出：pytest 通过/失败报告，不生成数据文件。
+"""
 
 from __future__ import annotations
 

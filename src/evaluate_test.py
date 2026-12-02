@@ -1,7 +1,17 @@
-# -*- coding: utf-8 -*-
-# 本文件：M3 最终 test 评估，四组实验各 3 个 seed。
-# 运行：python -m src.evaluate_test
-# 说明：test 只读一次，评估结束后写 results/TEST_LOCK.json；再次运行必须显式 --force-test。
+"""配套 · 命令行入口
+文件：src/evaluate_test.py
+
+最终 test 评估：四组实验（SVM、BERT、FinBERT、Focal）各 3 个 seed，在锁定的 test 集上计算 Macro-F1、Accuracy、中性 F1 等指标，并做 McNemar 检验。
+与 src/data.py（锁定 test 读取）、src/metrics.py（指标计算）配合；评估结束后写入 results/TEST_LOCK.json 防止重复评估。
+
+用法：
+  python -m src.evaluate_test --seeds 42 43 44
+  python -m src.evaluate_test --force-test --reason "重跑最终评估"
+
+输出（results/ 下）：
+  TEST_LOCK.json、test_summary.csv、test_summary_mean.csv、test_summary.json、test_mcnemar.csv；
+  各实验 seed*/confusion_matrix_test.csv、metrics_test.json、test_predictions.csv。
+"""
 
 from __future__ import annotations
 

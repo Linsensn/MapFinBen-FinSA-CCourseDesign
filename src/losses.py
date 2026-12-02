@@ -1,6 +1,15 @@
-# -*- coding: utf-8 -*-
-# 本文件：多分类 Focal Loss，供 FinBERT+Focal 实验使用。
-# 说明：gamma=0 且 alpha=None 时，结果应和普通交叉熵一样。
+"""配套 · 命令行入口
+文件：src/losses.py
+
+多分类 Focal Loss 实现，供 FinBERT+Focal 实验（src/train_transformer.py）使用。
+gamma=0 且 alpha=None 时，退化为普通交叉熵；支持 inverse_freq 类别权重。
+
+用法：
+  from src.losses import focal_loss, inverse_frequency_alpha
+  loss = focal_loss(logits, labels, gamma=1.0, alpha=alpha_tensor)
+
+输出：无直接文件输出，返回标量 loss。
+"""
 
 from __future__ import annotations
 

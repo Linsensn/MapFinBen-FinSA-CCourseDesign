@@ -1,5 +1,14 @@
-# -*- coding: utf-8 -*-
-# 本文件：检查中文数据、split 和数据卡是否满足要求。
+"""配套 · 命令行入口
+文件：tests/test_data.py
+
+检查中文数据、split 划分和数据卡是否满足长度分桶、组级分层、标签分布等要求。
+与 src/preprocess.py 配合；本文件只做断言检查，不修改数据。
+
+用法：
+  python -m pytest tests/test_data.py -q
+
+输出：pytest 通过/失败报告，不生成数据文件。
+"""
 
 from __future__ import annotations
 

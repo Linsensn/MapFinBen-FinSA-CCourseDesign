@@ -1,7 +1,18 @@
-# -*- coding: utf-8 -*-
-# 本文件：把公开的 MapFinSA train/valid 整理成中文子集，并生成数据卡、统计表和 split。
-# 运行：python -m src.prepare_data --force
-# 说明：官方 test 没有公开；按近重复组做“类别 × 长度桶”的 70/15/15 本地划分。
+"""配套 · 命令行入口
+文件：src/prepare_data.py
+
+把公开的 MapFinSA train/valid 整理成中文 FinSA 子集，生成长度分桶、近重复分组、按“类别 × 长度桶”组级分层的 70/15/15 划分，并输出数据卡、统计表和划分清单。
+算法在 src/preprocess.py，本文件负责参数解析、数据流编排和结果落盘。
+
+用法：
+  python -m src.prepare_data --force
+
+输出（data/ 下）：
+  data/processed/zh_all.csv、zh_train.csv、zh_dev.csv、zh_test.csv；
+  data/splits/zh_group_split_seed42.json/.csv；
+  data/stats/label_distribution_by_split.csv 等统计表；
+  data/data_card.json/.md。
+"""
 
 from __future__ import annotations
 

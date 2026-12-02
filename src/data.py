@@ -1,6 +1,15 @@
-# -*- coding: utf-8 -*-
-# 本文件：读取已经清洗好的中文 FinSA 数据，并提供 train/dev 的加载接口。
-# 说明：test 默认是锁住的，只有最后的评测脚本显式传 allow_test=True 才能读。
+"""配套 · 命令行入口
+文件：src/data.py
+
+读取已经清洗好的中文 FinSA 数据，提供 train/dev 加载接口；test 默认锁定，只有评测脚本显式允许才能读取。
+与 src/train_svm.py、src/train_transformer.py 配合，本文件不做模型训练。
+
+用法：
+  from src.data import load_train_dev
+  train, dev = load_train_dev("data/processed")
+
+输出：无直接文件输出，返回 pandas DataFrame。
+"""
 
 from __future__ import annotations
 

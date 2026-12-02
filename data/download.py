@@ -1,5 +1,14 @@
-# 本文件：下载 MapFinSA 公开的 train/valid 原始文件，并校验 SHA-256。
-# 说明：官方 test 没有公开，这里只下载两个公开文件，不生成也不伪造 test。
+"""配套 · 命令行入口
+文件：data/download.py
+
+下载 MapFinSA 公开的 train/valid 原始文件，并校验 SHA-256。
+
+用法：
+  python data/download.py
+
+输出（data/raw/ 下，不覆盖已有文件）：
+  MapFinSA_train.json、MapFinSA_valid.json。
+"""
 
 from __future__ import annotations
 

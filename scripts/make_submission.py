@@ -1,7 +1,15 @@
-# -*- coding: utf-8 -*-
-# 本文件：按课程要求组装“课程设计-第03组”提交包。
-# 运行：python scripts/make_submission.py
-# 说明：源代码、结果、PPT 和成员贡献记录都会复制到 submission/课程设计-第03组。
+"""配套 · 命令行入口
+文件：scripts/make_submission.py
+
+按课程要求组装“课程设计-第03组”提交包：复制源代码、配置、结果（不含模型权重）、PPT、成员贡献记录到提交包目录。
+与 scripts/make_ppt.py、scripts/make_contributions.py 生成的产物配合；不包含 scripts/、tests/ 和模型权重。
+
+用法：
+  python scripts/make_submission.py
+
+输出（submission/课程设计-第03组/ 下）：
+  课程设计-第03组-汇报PPT.pptx、课程设计-第03组-成员贡献记录.xlsx、源代码/（含 README、requirements、demo.py、data、src、configs、results；不含模型权重）。
+"""
 
 from __future__ import annotations
 
