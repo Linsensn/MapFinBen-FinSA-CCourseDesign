@@ -3,6 +3,8 @@
 .tmp/
 .acl-recovery/
 .analysis/
+# Dry-run split candidates; not part of the official protocol
+.analysis/split_balance_dryrun/
 __pycache__/
 *.py[cod]
 .pytest_cache/

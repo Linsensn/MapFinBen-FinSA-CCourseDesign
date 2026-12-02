@@ -1,4 +1,3 @@
-# -*- coding: utf-8 -*-
 # 本文件：下载 MapFinSA 公开的 train/valid 原始文件，并校验 SHA-256。
 # 说明：官方 test 没有公开，这里只下载两个公开文件，不生成也不伪造 test。
 
