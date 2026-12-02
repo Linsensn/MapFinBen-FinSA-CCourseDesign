@@ -1,5 +1,5 @@
 {
-  "gamma": 0.5,
+  "gamma": 1.0,
   "alpha": "inverse_freq",
   "source": "finbert_focal dev tuning"
 }

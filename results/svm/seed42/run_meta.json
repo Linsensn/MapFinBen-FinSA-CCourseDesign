@@ -7,13 +7,13 @@
   "feature": "char",
   "C": 1.0,
   "class_weight": null,
-  "n_train": 2574,
-  "n_dev": 551,
+  "n_train": 2578,
+  "n_dev": 550,
   "label_names": [
     "消极",
     "中性",
     "积极"
   ],
-  "git_commit": "fae5603",
-  "generated_at_utc": "2026-11-28T15:27:12+00:00"
+  "git_commit": "39d8074",
+  "generated_at_utc": "2026-12-02T03:22:05+00:00"
 }

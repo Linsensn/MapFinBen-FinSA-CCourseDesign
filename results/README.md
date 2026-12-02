@@ -11,7 +11,8 @@ results/
 │   │   ├── train_log.csv（Transformer）
 │   │   ├── metrics_test.json
 │   │   ├── test_predictions.csv
-│   │   └── bad_cases_test.csv
+│   │   ├── bad_cases_test.csv
+│   │   └── classification_report_test.csv
 ├── recipe.json                  # BERT-base dev 选出的共享 recipe
 ├── finbert_focal/focal_recipe.json
 ├── test_summary.csv             # 每组每 seed 的 test 指标
@@ -22,6 +23,7 @@ results/
 └── tables/                      # 报告表格
 ```
 
-- 四组实验都已完成 dev 与 test；test 结果已锁定。
+- 四组实验都使用同一份“类别 × 长度桶”分层 split。
+- 调参只读 dev；test 在全部调参结束后只评一次。
 - `model.joblib`、Transformer checkpoint 等权重文件由 `.gitignore` 排除，不进入提交包。
 - 最终提交前运行 `python scripts/make_submission.py`，会把本目录复制到 `submission/课程设计-第03组/源代码/results/`。

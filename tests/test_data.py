@@ -16,8 +16,10 @@ if str(REPO_ROOT) not in sys.path:
 
 from src.preprocess import (  # noqa: E402
     LABEL2ID,
+    LENGTH_BUCKETS,
     assign_groups,
     is_chinese_text,
+    length_bucket_of,
     near_duplicate_roots,
     split_groups_stratified,
 )
@@ -37,6 +39,14 @@ def test_chinese_filter_rejects_other_scripts() -> None:
     assert not is_chinese_text("Finnish M-real is starting negotiations")  # Latin
     assert not is_chinese_text("8、24")  # no Han
     assert not is_chinese_text("")  # empty
+
+
+def test_length_bucket_boundaries() -> None:
+    assert length_bucket_of(10) == "short"
+    assert length_bucket_of(11) == "medium"
+    assert length_bucket_of(20) == "medium"
+    assert length_bucket_of(21) == "long"
+    assert set(LENGTH_BUCKETS) == {"short", "medium", "long"}
 
 
 def test_near_duplicate_groups_keep_template_together() -> None:
@@ -63,6 +73,8 @@ def test_grouped_split_keeps_groups_intact() -> None:
                 )
     df = pd.DataFrame(rows)
     grouped, group_info = assign_groups(df, threshold=0.95)
+    assert "length_bucket" in group_info.columns
+    assert set(group_info["length_bucket"]).issubset(set(LENGTH_BUCKETS))
     out, summary = split_groups_stratified(grouped, group_info, seed=42)
     assert out.groupby("group_id")["split"].nunique().max() == 1
     assert set(out["split"]) == {"train", "dev", "test"}
@@ -79,6 +91,8 @@ def test_prepared_dataset_integrity() -> None:
     assert df["text"].notna().all()
     assert df["text"].map(is_chinese_text).all()
     assert df["char_len"].eq(df["text"].str.len()).all()
+    assert df["length_bucket"].eq(df["char_len"].map(length_bucket_of)).all()
+    assert set(df["length_bucket"]) == set(LENGTH_BUCKETS)
 
     # 近重复组不能跨 split
     assert df.groupby("group_id")["split"].nunique().max() == 1
@@ -89,6 +103,7 @@ def test_prepared_dataset_integrity() -> None:
         sub = df[df["split"] == split]
         assert len(sub) > 0
         assert set(sub["label_id"].unique()) == {0, 1, 2}
+        assert set(sub["length_bucket"].unique()) == set(LENGTH_BUCKETS)
     assert 400 <= len(df[df["split"] == "test"]) <= 700
 
 
@@ -97,6 +112,8 @@ def test_data_card_records_caveats() -> None:
     card = json.loads(CARD_PATH.read_text(encoding="utf-8"))
     assert card["split"]["seed"] == 42
     assert card["split"]["ratios"]["train"] == 0.70
+    assert card["split"]["stratify_by"] == ["label_id", "length_bucket"]
+    assert set(card["length"]["buckets"]) == set(LENGTH_BUCKETS)
     assert card["label_definition"] == {"消极": 0, "中性": 1, "积极": 2}
     assert any("未公开" in issue for issue in card["known_issues"])
     assert any("少数类" in issue for issue in card["known_issues"])
@@ -109,5 +126,6 @@ def test_split_manifest_matches_prepared_rows() -> None:
     assert manifest["seed"] == 42
     assert manifest["n_rows"] == len(df)
     assert len(manifest["rows"]) == len(df)
-    assert set(manifest["rows"][0]) >= {"row_id", "group_id", "split", "text_sha256"}
+    assert manifest["stratify_by"] == ["label_id", "length_bucket"]
+    assert set(manifest["rows"][0]) >= {"row_id", "group_id", "split", "char_len", "length_bucket", "text_sha256"}
     assert {row["row_id"] for row in manifest["rows"]} == set(df["row_id"])

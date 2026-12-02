@@ -9,7 +9,7 @@
     "warmup_ratio": 0.1,
     "weight_decay": 0.01
   },
-  "gamma": 0.5,
+  "gamma": 1.0,
   "alpha": "inverse_freq",
   "seeds": [
     42,
@@ -23,48 +23,48 @@
       "seed": 42,
       "model": "Langboat/mengzi-bert-base-fin",
       "loss": "focal",
-      "gamma": 0.5,
+      "gamma": 1.0,
       "alpha": "inverse_freq",
       "learning_rate": 5e-05,
       "num_epochs": 4,
-      "macro_f1": 0.6418993476543123,
-      "weighted_f1": 0.6715260568381403,
-      "accuracy": 0.6660617059891107,
-      "neutral_f1": 0.4693140794223827,
-      "neutral_recall": 0.5327868852459017,
-      "elapsed_sec": 71.9
+      "macro_f1": 0.5970591397370004,
+      "weighted_f1": 0.6392335277081383,
+      "accuracy": 0.6454545454545455,
+      "neutral_f1": 0.34513274336283184,
+      "neutral_recall": 0.319672131147541,
+      "elapsed_sec": 83.3
     },
     {
       "experiment": "finbert_focal",
       "seed": 43,
       "model": "Langboat/mengzi-bert-base-fin",
       "loss": "focal",
-      "gamma": 0.5,
+      "gamma": 1.0,
       "alpha": "inverse_freq",
       "learning_rate": 5e-05,
       "num_epochs": 4,
-      "macro_f1": 0.627274684177903,
-      "weighted_f1": 0.662874756364439,
-      "accuracy": 0.662431941923775,
-      "neutral_f1": 0.4163265306122449,
-      "neutral_recall": 0.4180327868852459,
-      "elapsed_sec": 75.7
+      "macro_f1": 0.622957257605925,
+      "weighted_f1": 0.6596856874275925,
+      "accuracy": 0.66,
+      "neutral_f1": 0.40329218106995884,
+      "neutral_recall": 0.4016393442622951,
+      "elapsed_sec": 79.9
     },
     {
       "experiment": "finbert_focal",
       "seed": 44,
       "model": "Langboat/mengzi-bert-base-fin",
       "loss": "focal",
-      "gamma": 0.5,
+      "gamma": 1.0,
       "alpha": "inverse_freq",
       "learning_rate": 5e-05,
       "num_epochs": 4,
-      "macro_f1": 0.601733650110475,
-      "weighted_f1": 0.6435712752868907,
-      "accuracy": 0.6569872958257713,
-      "neutral_f1": 0.3568075117370892,
-      "neutral_recall": 0.3114754098360656,
-      "elapsed_sec": 76.3
+      "macro_f1": 0.5954927093954819,
+      "weighted_f1": 0.6367039477827683,
+      "accuracy": 0.6436363636363637,
+      "neutral_f1": 0.34977578475336324,
+      "neutral_recall": 0.319672131147541,
+      "elapsed_sec": 81.3
     }
   ]
 }

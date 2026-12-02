@@ -9,10 +9,10 @@
   "num_epochs": 4,
   "batch_size": 32,
   "max_len": 96,
-  "n_train": 2574,
-  "n_dev": 551,
-  "elapsed_sec": 68.3,
+  "n_train": 2578,
+  "n_dev": 550,
+  "elapsed_sec": 76.2,
   "test_evaluated": false,
-  "git_commit": "85db40f",
-  "generated_at_utc": "2026-11-29T08:37:24+00:00"
+  "git_commit": "39d8074",
+  "generated_at_utc": "2026-12-02T03:27:20+00:00"
 }

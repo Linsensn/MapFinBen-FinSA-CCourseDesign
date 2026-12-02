@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
-# 本文件：文本规范化、中文过滤、完全重复/近重复分组，以及按组划分 train/dev/test。
-# 说明：中文子集是股吧短文本，直接按行随机切分会让“香溢融通600830融资融券信息MMDD”
-#       这类模板帖同时出现在训练和测试里，所以先按近重复组分组，再整组划分。
+# 本文件：文本规范化、中文过滤、长度分桶、完全重复/近重复分组，以及按组划分 train/dev/test。
+# 说明：中文子集是股吧短文本；先按近重复组分组，再在类别 × 长度桶的单元格内整组划分，
+#       避免模板帖泄漏，同时让三个 split 的类别和长度比例接近。
 
 from __future__ import annotations
 
@@ -27,6 +27,23 @@ LABEL_ALIASES = {
     "正面": 2,
     "positive": 2,
 }
+
+# 长度分桶：短 ≤10 字，中 11–20 字，长 ≥21 字
+LENGTH_BUCKETS = ("short", "medium", "long")
+LENGTH_BUCKET_LABELS = {
+    "short": "短(≤10)",
+    "medium": "中(11–20)",
+    "long": "长(≥21)",
+}
+
+
+def length_bucket_of(char_len: int) -> str:
+    # 只按字符数分桶，保证划分、统计和报告使用同一套边界
+    if int(char_len) <= 10:
+        return "short"
+    if int(char_len) <= 20:
+        return "medium"
+    return "long"
 
 _HAN_RE = re.compile(r"[\u4e00-\u9fff]")
 _KANA_RE = re.compile(r"[\u3040-\u30ff]")
@@ -177,15 +194,20 @@ def assign_groups(
         max_len_diff=max_len_diff,
     )
     out = df.copy()
+    if "char_len" not in out.columns:
+        out["char_len"] = out[text_col].astype(str).str.len()
     out["group_id"] = [f"g{root:06d}" for root in roots]
+    out["length_bucket"] = out["char_len"].map(length_bucket_of)
 
     grouped = out.groupby("group_id", sort=True)
     group_info = grouped.agg(
         size=(text_col, "size"),
         label_id=(label_col, lambda s: int(s.value_counts().idxmax())),
+        median_len=("char_len", "median"),
         n_labels=(label_col, "nunique"),
     )
     group_info["mixed_labels"] = group_info["n_labels"] > 1
+    group_info["length_bucket"] = group_info["median_len"].map(length_bucket_of)
     group_info = group_info.drop(columns=["n_labels"])
     return out, group_info
 
@@ -197,34 +219,45 @@ def split_groups_stratified(
     train_ratio: float = 0.70,
     dev_ratio: float = 0.15,
 ) -> tuple[pd.DataFrame, pd.DataFrame]:
-    # 每个标签内部打乱组，再按累计样本数分到 train/dev/test
-    # 这样每个 split 的类别比例接近，同时整组不会被拆开
+    # 每个“类别 × 长度桶”内部打乱组，再按累计样本数分到 train/dev/test
+    # 这样类别比例和长度比例都接近，同时整组不会被拆开
     if not 0 < train_ratio < 1 or not 0 < dev_ratio < 1:
         raise ValueError("比例必须在 (0, 1) 之间")
     if train_ratio + dev_ratio >= 1:
         raise ValueError("train_ratio + dev_ratio 必须小于 1")
+
+    if "length_bucket" not in group_info.columns:
+        if "median_len" not in group_info.columns:
+            raise ValueError("group_info 缺少 length_bucket/median_len")
+        group_info = group_info.copy()
+        group_info["length_bucket"] = group_info["median_len"].map(length_bucket_of)
 
     rng = np.random.default_rng(seed)
     assignments: dict[str, str] = {}
     test_ratio = 1.0 - train_ratio - dev_ratio
 
     for label in sorted(group_info["label_id"].unique().tolist()):
-        gids = group_info.index[group_info["label_id"] == label].tolist()
-        rng.shuffle(gids)
-        sizes = group_info.loc[gids, "size"].to_numpy(dtype=int)
-        total = int(sizes.sum())
-        train_target = total * train_ratio
-        dev_target = total * (train_ratio + dev_ratio)
-        cumulative = 0
-        for gid, size in zip(gids, sizes):
-            if cumulative < train_target:
-                split = "train"
-            elif cumulative < dev_target:
-                split = "dev"
-            else:
-                split = "test"
-            assignments[gid] = split
-            cumulative += int(size)
+        for bucket in LENGTH_BUCKETS:
+            gids = group_info.index[
+                (group_info["label_id"] == label) & (group_info["length_bucket"] == bucket)
+            ].tolist()
+            if not gids:
+                continue
+            rng.shuffle(gids)
+            sizes = group_info.loc[gids, "size"].to_numpy(dtype=int)
+            total = int(sizes.sum())
+            train_target = total * train_ratio
+            dev_target = total * (train_ratio + dev_ratio)
+            cumulative = 0
+            for gid, size in zip(gids, sizes):
+                if cumulative < train_target:
+                    split = "train"
+                elif cumulative < dev_target:
+                    split = "dev"
+                else:
+                    split = "test"
+                assignments[gid] = split
+                cumulative += int(size)
 
     out = df.copy()
     out["split"] = out["group_id"].map(assignments)

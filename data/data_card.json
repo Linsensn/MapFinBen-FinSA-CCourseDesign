@@ -1,5 +1,5 @@
 {
-  "generated_at_utc": "2026-11-28T14:32:23+00:00",
+  "generated_at_utc": "2026-12-02T03:52:43+00:00",
   "dataset": "CCL 2026 MapFinBen / MapFinSA (CroFinSA) Chinese subset",
   "source_url": "https://github.com/HgITSE/MapFinBen/tree/main/data/MapFinSA",
   "license": "MIT (MapFinBen repository); cite the dataset paper and repo",
@@ -41,7 +41,11 @@
     "积极": 1452
   },
   "split": {
-    "protocol": "local grouped stratified split; official test is not public",
+    "protocol": "local grouped stratified split by label and length bucket; official test is not public",
+    "stratify_by": [
+      "label_id",
+      "length_bucket"
+    ],
     "seed": 42,
     "ratios": {
       "train": 0.7,
@@ -52,30 +56,60 @@
     "near_duplicate_max_len_diff": 8,
     "counts": {
       "train": {
-        "total": 2574,
-        "share": 0.7004,
-        "消极": 981,
-        "中性": 577,
-        "积极": 1016
+        "total": 2578,
+        "share": 0.7015,
+        "消极": 983,
+        "中性": 578,
+        "积极": 1017,
+        "length_bucket_counts": {
+          "short": 742,
+          "medium": 949,
+          "long": 887
+        }
       },
       "dev": {
-        "total": 551,
-        "share": 0.1499,
-        "消极": 210,
-        "中性": 122,
-        "积极": 219
-      },
-      "test": {
         "total": 550,
         "share": 0.1497,
-        "消极": 210,
-        "中性": 123,
-        "积极": 217
+        "消极": 209,
+        "中性": 122,
+        "积极": 219,
+        "length_bucket_counts": {
+          "short": 159,
+          "medium": 202,
+          "long": 189
+        }
+      },
+      "test": {
+        "total": 547,
+        "share": 0.1488,
+        "消极": 209,
+        "中性": 122,
+        "积极": 216,
+        "length_bucket_counts": {
+          "short": 157,
+          "medium": 202,
+          "long": 188
+        }
       }
     },
     "manifest": "data/splits/zh_group_split_seed42.json"
   },
   "length": {
+    "buckets": {
+      "short": {
+        "max_chars": 10,
+        "label": "短(≤10)"
+      },
+      "medium": {
+        "min_chars": 11,
+        "max_chars": 20,
+        "label": "中(11–20)"
+      },
+      "long": {
+        "min_chars": 21,
+        "label": "长(≥21)"
+      }
+    },
     "overall": {
       "n": 3675,
       "mean": 17.9,
@@ -87,31 +121,48 @@
     },
     "by_split": {
       "train": {
-        "n": 2574,
-        "mean": 18.11,
-        "median": 16.0,
-        "min": 2,
-        "max": 64,
-        "p90": 32,
-        "p95": 42
+        "n": 2578,
+        "mean": 17.98,
+        "median": 15.0,
+        "min": 1,
+        "max": 65,
+        "p90": 31,
+        "p95": 43
       },
       "dev": {
-        "n": 551,
+        "n": 550,
         "mean": 17.82,
         "median": 16.0,
-        "min": 1,
-        "max": 61,
+        "min": 2,
+        "max": 63,
         "p90": 30,
-        "p95": 41
+        "p95": 38
       },
       "test": {
-        "n": 550,
-        "mean": 17.01,
-        "median": 15.0,
+        "n": 547,
+        "mean": 17.62,
+        "median": 16.0,
         "min": 2,
-        "max": 65,
-        "p90": 28,
-        "p95": 36
+        "max": 61,
+        "p90": 30,
+        "p95": 40
+      }
+    },
+    "bucket_by_split": {
+      "train": {
+        "short": 742,
+        "medium": 949,
+        "long": 887
+      },
+      "dev": {
+        "short": 159,
+        "medium": 202,
+        "long": 189
+      },
+      "test": {
+        "short": 157,
+        "medium": 202,
+        "long": 188
       }
     }
   },
@@ -197,9 +248,11 @@
   "known_issues": [
     "官方 test（1,200 条）未公开；本项目使用本地划分，不与 CCL 2026 榜单直接比较。",
     "中文子集是股吧/论坛短文本，不是财报或金融新闻长文本。",
+    "中性类约占 22.4%，是少数类（minority），不是多数类；报告不能写“中性占绝大多数”。",
     "标签来自公开数据，可能含标注噪声；错例分析必须区分标签噪声与模型错误。",
     "近重复模板帖已按组划分，完全重复已删除；仍可能存在语义近重复。",
     "完全重复且标签冲突的组已整组删除，避免任意保留某一个标签。",
+    "长度分桶为短≤10、中11–20、长≥21 字；组长度用组内中位长度，整组不拆。",
     "本地划分只用于课程设计，不能直接与官方 leaderboard 比较。"
   ]
 }

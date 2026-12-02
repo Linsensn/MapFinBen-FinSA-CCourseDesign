@@ -4,7 +4,7 @@
 
 ## 摘要
 
-在 FinBERT 上只替换损失函数，比较交叉熵与 Focal Loss。Focal Loss 在 dev 上选中 γ=0.5、α=inverse_freq；test 上 Macro-F1 从 0.583 提到 0.591，中性 F1 从 0.346 提到 0.393、中性召回从 0.317 提到 0.409，但 Accuracy 从 0.630 略降到 0.624，McNemar 不显著。
+在 FinBERT 上只替换损失函数，比较交叉熵与 Focal Loss。Focal Loss 在 dev 上选中 γ=1.0、α=inverse_freq；test 上 Macro-F1 从 0.570 提到 0.574，中性 F1 从 0.306 提到 0.339、中性召回从 0.273 提到 0.306，但 Accuracy 从 0.623 略降到 0.621，McNemar 不显著。
 
 **关键词：** Focal Loss；类别不平衡；中性类；消融实验
 
@@ -26,18 +26,18 @@ L_FL = -(1/N) Σ_i Σ_c α_c (1-p_{i,c})^γ y_{i,c} log p_{i,c}
 
 ## 3 实验设置
 
-- dev 上搜索 γ∈{0.5,1,2}、α∈{None,inverse_freq}，选中 γ=0.5、α=inverse_freq。
+- dev 上搜索 γ∈{0.5,1,2}、α∈{None,inverse_freq}，选中 γ=1.0、α=inverse_freq。
 - test 3 seeds；报告 Macro/Weighted/Accuracy/中性 F1/召回。
 
 ## 4 结果
 
 | 模型 | Macro-F1 | Accuracy | 中性 F1 | 中性召回 |
 |---|---:|---:|---:|---:|
-| FinBERT+CE | 0.583±0.010 | 0.630 | 0.346 | 0.317 |
-| FinBERT+Focal | 0.591±0.007 | 0.624 | 0.393 | 0.409 |
+| FinBERT+CE | 0.570±0.020 | 0.623 | 0.306 | 0.273 |
+| FinBERT+Focal | 0.574±0.008 | 0.621 | 0.339 | 0.306 |
 
 - Focal 主要改善中性类，代价是少量整体准确率。
-- McNemar p=0.500，不能声称显著。
+- McNemar p=0.396，不能声称显著。
 - 3 seeds 方差较大，说明对初始化和数据顺序敏感。
 
 可复用图表：`../figures/08_test_per_class_f1.png`、`10_train_eval_loss.png`。

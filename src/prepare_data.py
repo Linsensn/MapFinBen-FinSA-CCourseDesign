@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 # 本文件：把公开的 MapFinSA train/valid 整理成中文子集，并生成数据卡、统计表和 split。
 # 运行：python -m src.prepare_data --force
-# 说明：官方 test 没有公开，本脚本只处理公开的 train/valid，按近重复组做 70/15/15 本地划分。
+# 说明：官方 test 没有公开；按近重复组做“类别 × 长度桶”的 70/15/15 本地划分。
 
 from __future__ import annotations
 
@@ -23,9 +23,12 @@ if str(REPO_ROOT) not in sys.path:
 from src.preprocess import (  # noqa: E402
     ID2LABEL,
     LABEL2ID,
+    LENGTH_BUCKETS,
+    LENGTH_BUCKET_LABELS,
     assign_groups,
     dedup_key,
     is_chinese_text,
+    length_bucket_of,
     length_stats,
     normalize_text,
     script_profile,
@@ -115,6 +118,7 @@ def build_dataframe(records: list[dict[str, Any]]) -> pd.DataFrame:
     df = pd.DataFrame.from_records(records)
     df = df[df["text"].str.len() > 0].copy()
     df["char_len"] = df["text"].str.len()
+    df["length_bucket"] = df["char_len"].map(length_bucket_of)
     df["raw_language"] = df["raw_text"].map(raw_language)
     df["text_sha256"] = df["text"].map(text_sha256)
     df["dedup_key"] = df["text"].map(dedup_key)
@@ -166,6 +170,20 @@ def save_stats(
     label_counts.columns = [ID2LABEL[int(c)] for c in label_counts.columns]
     label_counts["total"] = label_counts.sum(axis=1)
     label_counts.to_csv(stats_dir / "label_distribution_by_split.csv", encoding="utf-8-sig")
+
+    bucket_counts = (
+        df.groupby(["split", "length_bucket"], observed=True)
+        .size()
+        .unstack(fill_value=0)
+        .reindex(["train", "dev", "test"])
+        .reindex(columns=list(LENGTH_BUCKETS), fill_value=0)
+        .fillna(0)
+        .astype(int)
+    )
+    bucket_counts.to_csv(stats_dir / "length_bucket_by_split.csv", encoding="utf-8-sig")
+    pd.crosstab(df["label_id"], df["length_bucket"]).reindex(columns=list(LENGTH_BUCKETS), fill_value=0).to_csv(
+        stats_dir / "length_bucket_by_label.csv", encoding="utf-8-sig"
+    )
 
     length_rows = []
     for split in ("train", "dev", "test"):
@@ -243,16 +261,21 @@ def build_data_card(
             }
         )
 
-    split_stats = {
-        row["split"]: {
+    split_stats = {}
+    for _, row in split_summary.iterrows():
+        split = str(row["split"])
+        sub = df[df["split"] == split]
+        bucket_counts = {
+            bucket: int((sub["length_bucket"] == bucket).sum()) for bucket in LENGTH_BUCKETS
+        }
+        split_stats[split] = {
             "total": int(row["total"]),
             "share": round(float(row["share"]), 4),
             "消极": int(row["消极"]),
             "中性": int(row["中性"]),
             "积极": int(row["积极"]),
+            "length_bucket_counts": bucket_counts,
         }
-        for _, row in split_summary.iterrows()
-    }
 
     card = {
         "generated_at_utc": datetime.now(timezone.utc).isoformat(timespec="seconds"),
@@ -279,7 +302,8 @@ def build_data_card(
         "label_definition": {ID2LABEL[i]: i for i in (0, 1, 2)},
         "label_distribution": label_distribution,
         "split": {
-            "protocol": "local grouped stratified split; official test is not public",
+            "protocol": "local grouped stratified split by label and length bucket; official test is not public",
+            "stratify_by": ["label_id", "length_bucket"],
             "seed": int(seed),
             "ratios": {"train": train_ratio, "dev": dev_ratio, "test": round(1 - train_ratio - dev_ratio, 4)},
             "near_duplicate_threshold": threshold,
@@ -288,9 +312,21 @@ def build_data_card(
             "manifest": split_path.relative_to(REPO_ROOT).as_posix(),
         },
         "length": {
+            "buckets": {
+                "short": {"max_chars": 10, "label": LENGTH_BUCKET_LABELS["short"]},
+                "medium": {"min_chars": 11, "max_chars": 20, "label": LENGTH_BUCKET_LABELS["medium"]},
+                "long": {"min_chars": 21, "label": LENGTH_BUCKET_LABELS["long"]},
+            },
             "overall": length_stats(df["char_len"]),
             "by_split": {
                 split: length_stats(df.loc[df["split"] == split, "char_len"])
+                for split in ("train", "dev", "test")
+            },
+            "bucket_by_split": {
+                split: {
+                    bucket: int(((df["split"] == split) & (df["length_bucket"] == bucket)).sum())
+                    for bucket in LENGTH_BUCKETS
+                }
                 for split in ("train", "dev", "test")
             },
         },
@@ -309,6 +345,7 @@ def build_data_card(
             "标签来自公开数据，可能含标注噪声；错例分析必须区分标签噪声与模型错误。",
             "近重复模板帖已按组划分，完全重复已删除；仍可能存在语义近重复。",
             "完全重复且标签冲突的组已整组删除，避免任意保留某一个标签。",
+            "长度分桶为短≤10、中11–20、长≥21 字；组长度用组内中位长度，整组不拆。",
             "本地划分只用于课程设计，不能直接与官方 leaderboard 比较。",
         ],
     }
@@ -369,23 +406,26 @@ def render_card_markdown(card: dict[str, Any]) -> str:
         lines.append(f"| {label} | {n} | {n / total:.2%} |")
     lines += [
         "",
-        "## 5. 划分（本地分组分层协议）",
+        "## 5. 划分（类别 × 长度桶的组级分层协议）",
         "",
         f"- 随机种子：{card['split']['seed']}",
         f"- 比例：train {card['split']['ratios']['train']:.0%} / dev {card['split']['ratios']['dev']:.0%} / test {card['split']['ratios']['test']:.0%}",
+        f"- 分层变量：`{', '.join(card['split']['stratify_by'])}`",
         f"- 近重复阈值：Jaccard ≥ {card['split']['near_duplicate_threshold']}，长度差 ≤ {card['split']['near_duplicate_max_len_diff']}",
         f"- 清单：`{card['split']['manifest']}`",
         "",
-        "| split | 总数 | 占比 | 消极 | 中性 | 积极 |",
-        "|---|---:|---:|---:|---:|---:|",
+        "| split | 总数 | 占比 | 消极 | 中性 | 积极 | 短(≤10) | 中(11–20) | 长(≥21) |",
+        "|---|---:|---:|---:|---:|---:|---:|---:|---:|",
     ]
     for split, meta in card["split"]["counts"].items():
+        buckets = meta["length_bucket_counts"]
         lines.append(
-            f"| {split} | {meta['total']} | {meta['share']:.2%} | {meta['消极']} | {meta['中性']} | {meta['积极']} |"
+            f"| {split} | {meta['total']} | {meta['share']:.2%} | {meta['消极']} | {meta['中性']} | {meta['积极']} | "
+            f"{buckets['short']} | {buckets['medium']} | {buckets['long']} |"
         )
     lines += [
         "",
-        "## 6. 文本长度",
+        "## 6. 文本长度与分桶",
         "",
         "| split | n | mean | median | min | max | p90 | p95 |",
         "|---|---:|---:|---:|---:|---:|---:|---:|",
@@ -393,6 +433,20 @@ def render_card_markdown(card: dict[str, Any]) -> str:
     for split, meta in card["length"]["by_split"].items():
         lines.append(
             f"| {split} | {meta['n']} | {meta['mean']} | {meta['median']} | {meta['min']} | {meta['max']} | {meta['p90']} | {meta['p95']} |"
+        )
+    lines += [
+        "",
+        "长度桶定义：短 ≤10 字；中 11–20 字；长 ≥21 字。组长度使用组内中位长度，整组不拆。",
+        "",
+        "| split | 短(≤10) | 中(11–20) | 长(≥21) |",
+        "|---|---:|---:|---:|",
+    ]
+    for split, counts in card["length"]["bucket_by_split"].items():
+        total_bucket = sum(counts.values())
+        lines.append(
+            f"| {split} | {counts['short']} ({counts['short']/total_bucket:.1%}) | "
+            f"{counts['medium']} ({counts['medium']/total_bucket:.1%}) | "
+            f"{counts['long']} ({counts['long']/total_bucket:.1%}) |"
         )
     lines += [
         "",
@@ -488,6 +542,7 @@ def main(argv: list[str] | None = None) -> int:
             "label",
             "label_id",
             "char_len",
+            "length_bucket",
             "text_sha256",
             "dedup_key",
             "group_id",
@@ -501,7 +556,13 @@ def main(argv: list[str] | None = None) -> int:
         )
 
     split_manifest = {
-        "protocol": "local grouped stratified split; official test is not public",
+        "protocol": "local grouped stratified split by label and length bucket; official test is not public",
+        "stratify_by": ["label_id", "length_bucket"],
+        "length_buckets": {
+            "short": {"max_chars": 10, "label": LENGTH_BUCKET_LABELS["short"]},
+            "medium": {"min_chars": 11, "max_chars": 20, "label": LENGTH_BUCKET_LABELS["medium"]},
+            "long": {"min_chars": 21, "label": LENGTH_BUCKET_LABELS["long"]},
+        },
         "seed": args.seed,
         "ratios": {
             "train": args.train_ratio,
@@ -512,12 +573,25 @@ def main(argv: list[str] | None = None) -> int:
         "near_duplicate_max_len_diff": args.max_len_diff,
         "n_rows": int(len(split_df)),
         "rows": split_df[
-            ["row_id", "group_id", "split", "label", "label_id", "text_sha256", "source", "source_id"]
+            [
+                "row_id",
+                "group_id",
+                "split",
+                "label",
+                "label_id",
+                "char_len",
+                "length_bucket",
+                "text_sha256",
+                "source",
+                "source_id",
+            ]
         ].to_dict(orient="records"),
     }
     split_path = args.split_dir / f"zh_group_split_seed{args.seed}.json"
     split_path.write_text(json.dumps(split_manifest, ensure_ascii=False, indent=2), encoding="utf-8")
-    split_df[["row_id", "group_id", "split", "label", "label_id", "text_sha256"]].to_csv(
+    split_df[
+        ["row_id", "group_id", "split", "label", "label_id", "char_len", "length_bucket", "text_sha256"]
+    ].to_csv(
         args.split_dir / f"zh_group_split_seed{args.seed}.csv", index=False, encoding="utf-8-sig"
     )
 

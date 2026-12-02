@@ -1,4 +1,4 @@
-# 实验组③：Mengzi-BERT-base-fin + 普通交叉熵
+# 实验组3：Mengzi-BERT-base-fin + 普通交叉熵
 experiment: finbert_ce
 
 model:

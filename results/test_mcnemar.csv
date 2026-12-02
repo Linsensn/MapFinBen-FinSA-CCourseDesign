@@ -1,4 +1,4 @@
 ﻿model_a,model_b,b,c,p_value,method,n
-svm,bert_ce,61,56,0.7117032769279406,exact_binomial,550
-bert_ce,finbert_ce,41,55,0.1842858728803648,exact_binomial,550
-finbert_ce,finbert_focal,43,36,0.499896876860327,exact_binomial,550
+svm,bert_ce,68,58,0.4227911341458807,exact_binomial,547
+bert_ce,finbert_ce,43,66,0.03461537053818671,exact_binomial,547
+finbert_ce,finbert_focal,38,30,0.39612484029702977,exact_binomial,547

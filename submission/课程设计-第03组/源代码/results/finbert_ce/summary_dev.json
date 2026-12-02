@@ -27,12 +27,12 @@
       "alpha": null,
       "learning_rate": 5e-05,
       "num_epochs": 4,
-      "macro_f1": 0.6162497783414614,
-      "weighted_f1": 0.6625749338895582,
-      "accuracy": 0.6860254083484574,
-      "neutral_f1": 0.3425414364640884,
-      "neutral_recall": 0.2540983606557377,
-      "elapsed_sec": 62.7
+      "macro_f1": 0.5763618190904548,
+      "weighted_f1": 0.621219313788082,
+      "accuracy": 0.6272727272727273,
+      "neutral_f1": 0.30701754385964913,
+      "neutral_recall": 0.28688524590163933,
+      "elapsed_sec": 77.6
     },
     {
       "experiment": "finbert_ce",
@@ -43,12 +43,12 @@
       "alpha": null,
       "learning_rate": 5e-05,
       "num_epochs": 4,
-      "macro_f1": 0.6197679856216441,
-      "weighted_f1": 0.6605832438243574,
-      "accuracy": 0.6678765880217786,
-      "neutral_f1": 0.3783783783783784,
-      "neutral_recall": 0.3442622950819672,
-      "elapsed_sec": 77.1
+      "macro_f1": 0.5844979314476301,
+      "weighted_f1": 0.6295227014954738,
+      "accuracy": 0.64,
+      "neutral_f1": 0.3148148148148148,
+      "neutral_recall": 0.2786885245901639,
+      "elapsed_sec": 76.4
     },
     {
       "experiment": "finbert_ce",
@@ -59,12 +59,12 @@
       "alpha": null,
       "learning_rate": 5e-05,
       "num_epochs": 4,
-      "macro_f1": 0.6168993689860464,
-      "weighted_f1": 0.6603015028207223,
-      "accuracy": 0.6696914700544465,
-      "neutral_f1": 0.3611111111111111,
+      "macro_f1": 0.6031452666457121,
+      "weighted_f1": 0.6426322110870918,
+      "accuracy": 0.6527272727272727,
+      "neutral_f1": 0.36792452830188677,
       "neutral_recall": 0.319672131147541,
-      "elapsed_sec": 80.9
+      "elapsed_sec": 77.8
     }
   ]
 }

@@ -21,17 +21,17 @@
 
 ## 3 实验设置
 
-- train 2,574 / dev 551 / test 550。
+- train 2,578 / dev 550 / test 547；类别 × 长度桶联合分层。
 - C∈{0.1,1,10}；class_weight∈{None,balanced}；seed 42/43/44。
-- 只在 dev 上选参，test 在 M3 只评一次。
+- 只在 dev 上选参，test 在全部调参结束后只评一次。
 
 ## 4 结果
 
-test（3 seeds）：Macro-F1 **0.499±0.010**，Weighted-F1 0.558，Accuracy 0.606，中性 F1 0.143。
+test（3 seeds）：Macro-F1 **0.509±0.003**，Weighted-F1 0.565，Accuracy 0.609，中性 F1 0.168。
 
 - char n-gram 优于词级特征。
 - C=1.0 最稳；class_weight 没有带来稳定净增益。
-- 中性类几乎被放弃：test 中性召回 0.087。
+- 中性类几乎被放弃：test 中性召回 0.104。
 
 可复用图表：`../figures/03_svm_dev_confusion_matrix.png`、`07_test_macro_f1.png`。
 

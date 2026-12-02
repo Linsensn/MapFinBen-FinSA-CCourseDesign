@@ -27,11 +27,11 @@
 
 ## 4 结果
 
-test（3 seeds）：Macro-F1 **0.574±0.016**，Weighted-F1 0.616，Accuracy 0.627，中性 F1 0.315。
+test（3 seeds）：Macro-F1 **0.558±0.016**，Weighted-F1 0.600，Accuracy 0.611，中性 F1 0.305。
 
-- 相比 SVM，中性 F1 从 0.143 提升到 0.315。
-- dev 0.605 → test 0.574，存在一定过拟合。
-- 与 FinBERT 的差异不显著（McNemar p=0.184）。
+- 相比 SVM，中性 F1 从 0.168 提升到 0.305。
+- dev 0.600 → test 0.558，存在一定过拟合。
+- 与 FinBERT 的差异显著（McNemar p=0.0346，FinBERT 更好）。
 
 可复用图表：`../figures/10_train_eval_loss.png`、`11_dev_vs_test.png`。
 

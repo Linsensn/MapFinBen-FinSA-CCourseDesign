@@ -1,4 +1,4 @@
-# 实验组②：bert-base-chinese + 普通交叉熵
+# 实验组2：bert-base-chinese + 普通交叉熵
 experiment: bert_ce
 
 model:

@@ -1,4 +1,4 @@
-# 实验组④：Mengzi-BERT-base-fin + Focal Loss
+# 实验组4：Mengzi-BERT-base-fin + Focal Loss
 experiment: finbert_focal
 
 model:
