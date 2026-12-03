@@ -3,6 +3,8 @@
 .tmp/
 .acl-recovery/
 .analysis/
+# Archived exploratory work; kept locally but not part of the repository
+_backup/
 # Dry-run split candidates; not part of the official protocol
 .analysis/split_balance_dryrun/
 __pycache__/
