@@ -3,7 +3,8 @@
 #   pip install torch==2.5.1 --index-url https://download.pytorch.org/whl/cu121
 # 当前环境用 venv 继承已有的 CUDA 版 torch，具体见 README.md
 torch>=2.5,<2.6
-transformers>=4.46,<6
+transformers>=4.46,<5
+tokenizers>=0.20,<0.21
 accelerate>=1.0,<2
 scikit-learn>=1.5,<2
 pandas>=2.0
