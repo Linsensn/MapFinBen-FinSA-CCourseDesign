@@ -1,7 +1,16 @@
-# -*- coding: utf-8 -*-
-# 本文件：SVM + TF-IDF 基线，只在 dev 上调参，结果写到 results/svm。
-# 运行：python -m src.train_svm --config configs/svm.yaml --seeds 42 43 44 --tune-seed 42 --force
-# 说明：test 由 src/data.py 锁住，M1 不读取；最终评测统一放到 M3。
+"""配套 · 命令行入口
+文件：src/train_svm.py
+
+SVM + TF-IDF（字符/词级 n-gram）基线，在 dev 上调参 C 和 class_weight，3 个 seed 训练并输出 dev 指标。
+与 src/metrics.py 计算指标，src/data.py 加载数据；test 不参与训练或调参。
+
+用法：
+  python -m src.train_svm --config configs/svm.yaml --seeds 42 43 44 --tune-seed 42 --force
+
+输出（results/svm/ 下）：
+  tuning_seed42/best_config.json、tuning_dev.csv；
+  seed42/43/44/model.joblib、metrics_dev.json、summary_dev.csv、confusion_matrix_dev.csv、train_svm.log。
+"""
 
 from __future__ import annotations
 

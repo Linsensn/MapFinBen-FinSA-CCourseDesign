@@ -172,7 +172,7 @@ def build() -> Presentation:
     p = box.text_frame.paragraphs[0]
     p.alignment = PP_ALIGN.CENTER
     r = p.add_run()
-    r.text = "第03组  |  6 人小组  |  郑州大学计算机与人工智能学院"
+    r.text = "第03组  |  5 人小组  |  郑州大学计算机与人工智能学院"
     r.font.size = Pt(16)
     r.font.color.rgb = RGBColor(255, 255, 255)
     r.font.name = "微软雅黑"
@@ -206,7 +206,7 @@ def build() -> Presentation:
             ("④ 标签映射", "消极=0，中性=1，积极=2；valid choices 顺序不固定"),
             ("⑤ 完全重复", "去标点/空白后去重；3 组/7 行“重复但标签冲突”整组删除"),
             ("⑥ 近重复组", "字符 3-gram Jaccard≥0.8 且长度差≤8；整组不跨 split"),
-            ("⑦ 长度分桶", "短≤10 / 中11–20 / 长≥21；组长取组内中位长度"),
+            ("⑦ 长度分桶", "短≤10 / 中11–20 / 长≥21；组内长度取中位长度"),
             ("⑧ 划分", "类别 × 长度桶内按组 70/15/15；train 2,578 / dev 550 / test 547"),
         ],
     )

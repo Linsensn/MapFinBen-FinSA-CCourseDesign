@@ -1,7 +1,18 @@
-# -*- coding: utf-8 -*-
-# 本文件：把公开的 MapFinSA train/valid 整理成中文子集，并生成数据卡、统计表和 split。
-# 运行：python -m src.prepare_data --force
-# 说明：官方 test 没有公开；按近重复组做“类别 × 长度桶”的 70/15/15 本地划分。
+"""配套 · 命令行入口
+文件：src/prepare_data.py
+
+把公开的 MapFinSA train/valid 整理成中文 FinSA 子集，生成长度分桶、近重复分组、按“类别 × 长度桶”组级分层的 70/15/15 划分，并输出数据卡、统计表和划分清单。
+算法在 src/preprocess.py，本文件负责参数解析、数据流编排和结果落盘。
+
+用法：
+  python -m src.prepare_data --force
+
+输出（data/ 下）：
+  data/processed/zh_all.csv、zh_train.csv、zh_dev.csv、zh_test.csv；
+  data/splits/zh_group_split_seed42.json/.csv；
+  data/stats/label_distribution_by_split.csv 等统计表；
+  data/data_card.json/.md。
+"""
 
 from __future__ import annotations
 
@@ -345,7 +356,7 @@ def build_data_card(
             "标签来自公开数据，可能含标注噪声；错例分析必须区分标签噪声与模型错误。",
             "近重复模板帖已按组划分，完全重复已删除；仍可能存在语义近重复。",
             "完全重复且标签冲突的组已整组删除，避免任意保留某一个标签。",
-            "长度分桶为短≤10、中11–20、长≥21 字；组长度用组内中位长度，整组不拆。",
+            "长度分桶为短≤10、中11–20、长≥21 字；组内长度用中位长度，整组不拆。",
             "本地划分只用于课程设计，不能直接与官方 leaderboard 比较。",
         ],
     }
@@ -436,7 +447,7 @@ def render_card_markdown(card: dict[str, Any]) -> str:
         )
     lines += [
         "",
-        "长度桶定义：短 ≤10 字；中 11–20 字；长 ≥21 字。组长度使用组内中位长度，整组不拆。",
+        "长度桶定义：短 ≤10 字；中 11–20 字；长 ≥21 字。组内长度使用中位长度，整组不拆。",
         "",
         "| split | 短(≤10) | 中(11–20) | 长(≥21) |",
         "|---|---:|---:|---:|",

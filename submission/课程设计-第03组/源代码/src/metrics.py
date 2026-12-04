@@ -1,6 +1,14 @@
-# -*- coding: utf-8 -*-
-# 本文件：计算三分类指标、bootstrap 置信区间和 McNemar 检验。
-# 说明：Macro-F1 是主指标，另外保存每一类的 P/R/F1 和混淆矩阵。
+"""配套 · 命令行入口
+文件：src/metrics.py
+
+计算三分类指标（Macro-F1、Weighted-F1、Accuracy、MCC、Balanced Accuracy）、每类 P/R/F1、bootstrap 置信区间和 McNemar 检验。
+与 src/train_svm.py、src/train_transformer.py、src/evaluate_test.py 配合；本文件不做训练或推理。
+
+用法：
+  from src.metrics import compute_metrics, confusion_matrix_frame, bootstrap_ci, mcnemar_test
+
+输出：无直接文件输出，返回字典或 DataFrame。
+"""
 
 from __future__ import annotations
 

@@ -1,6 +1,15 @@
-# -*- coding: utf-8 -*-
-# 本文件：读取 YAML 配置，并把实验配置合并到 configs/base.yaml 上。
-# 说明：路径统一以项目根目录为基准，训练脚本只拿到合并后的配置。
+"""配套 · 命令行入口
+文件：src/config.py
+
+读取 YAML 配置，把各实验配置合并到 configs/base.yaml 公共配置上，并提供 repo_path 把相对路径解析为项目绝对路径。
+被 src/train_svm.py、src/train_transformer.py 等调用；本文件不做模型训练。
+
+用法：
+  from src.config import load_config, repo_path
+  config = load_config("configs/bert_ce.yaml")
+
+输出：无直接文件输出，返回配置字典。
+"""
 
 from __future__ import annotations
 

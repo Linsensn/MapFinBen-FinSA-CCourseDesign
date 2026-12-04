@@ -1,6 +1,14 @@
-# -*- coding: utf-8 -*-
-# 本文件：放一些通用小函数，包括随机种子、JSON 读写、目录创建和 git 版本号。
-# 说明：训练脚本用 set_seed 固定随机性，用 json_dump 保存结果。
+"""配套 · 命令行入口
+文件：src/utils.py
+
+通用小函数集合：set_seed 固定随机性，json_dump/load 读写 JSON，ensure_dir 创建目录，assert_under 检查路径安全，git_commit 获取版本号，utc_now 获取当前时间。
+被所有训练与评估脚本调用；本文件不含业务逻辑。
+
+用法：
+  from src.utils import set_seed, json_dump, ensure_dir
+
+输出：无直接文件输出，返回相应对象。
+"""
 
 from __future__ import annotations
 

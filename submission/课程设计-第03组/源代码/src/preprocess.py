@@ -1,7 +1,18 @@
-# -*- coding: utf-8 -*-
-# 本文件：文本规范化、中文过滤、长度分桶、完全重复/近重复分组，以及按组划分 train/dev/test。
-# 说明：中文子集是股吧短文本；先按近重复组分组，再在类别 × 长度桶的单元格内整组划分，
-#       避免模板帖泄漏，同时让三个 split 的类别和长度比例接近。
+"""配套 · 命令行入口
+文件：src/preprocess.py
+
+文本规范化、中文过滤、长度分桶（短≤10 / 中11–20 / 长≥21）、完全重复与近重复分组，以及按组划分 train/dev/test。
+与 src/prepare_data.py 配合：本文件只提供预处理与划分函数，不直接写数据卡或分文件。
+
+用法：
+  python -m src.prepare_data （通过 prepare_data 调用本模块函数）
+
+输出（由 prepare_data 落盘）：
+  data/processed/zh_all.csv、zh_train.csv、zh_dev.csv、zh_test.csv；
+  data/splits/zh_group_split_seed42.json/.csv；
+  data/stats/* 统计表；
+  data/data_card.json/.md。
+"""
 
 from __future__ import annotations
 

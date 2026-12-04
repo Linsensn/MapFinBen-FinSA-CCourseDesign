@@ -19,7 +19,7 @@
 划分规则：
 
 1. 先按近重复关系把文本分成组，字符 3-gram Jaccard ≥0.8 且长度差 ≤8 的文本同组；整组不拆。
-2. 组标签取组内多数标签；组长取组内中位字符数，映射到三个长度桶。
+2. 组标签取组内多数标签；组内长度取中位字符数，映射到三个长度桶。
 3. 在 `(label_id, length_bucket)` 的每个单元格内，按组累计样本量分 70/15/15。
 4. 硬检查：组不跨 split、同一文本不跨 split、每个 split 三类齐全。
 
@@ -100,7 +100,7 @@ python demo.py
 - Gradio Demo：[`demo.py`](demo.py)，默认加载 `FinBERT+Focal seed42`，输出标签和三类置信度。
 - 课程论文：[`report/202315000822-刘欣然-课程论文.pdf`](<report/202315000822-刘欣然-课程论文.pdf>)
 - 小组报告：[`report/课程设计报告.md`](report/课程设计报告.md)
-- 6 份个人论文模板：[`report/individual_papers/`](report/individual_papers/README.md)
+- 5 份个人论文模板：[`report/individual_papers/`](report/individual_papers/README.md)
 - 分工说明：[`report/分工与贡献.md`](report/分工与贡献.md)
 - 提交包：[`submission/课程设计-第03组/`](submission/课程设计-第03组/README.md)
 
@@ -116,15 +116,15 @@ scripts/        只放本地生成论文/PPT/贡献记录/提交包的工具，�
 tests/          单元测试（pytest），不是数据的 test split
 results/        每组每 seed 的指标、预测、日志；模型权重不入 Git
 demo.py         Gradio 单文件推理入口
-report/         课程论文、小组报告、图表、6 份个人论文模板
+report/         课程论文、小组报告、图表、5 份个人论文模板
 ```
 
 ## 7. 课程要求对齐
 
-- 课程文档要求每组不超过 5 人；本项目按用户确认的 **6 人已获批准** 执行。
+- 课程文档要求每组不超过 5 人；本项目为 **5 人**，符合要求。
 - 课程要求至少 1 种基线 + 1 种改进，并使用相同数据划分和评价指标；本项目四组实验都使用同一份长度分层 split。
 - 课程要求保存预测文件与评价结果；评测脚本输出 `test_predictions.csv`、`metrics_test.json`、混淆矩阵和 `bad_cases_test.csv`。
-- 课程要求每人提交一篇按《郑州大学学报（工学版）》模板排版的 PDF 论文；本项目提供小组报告 + 6 份个人论文模板，个人论文由成员独立撰写。
+- 课程要求每人提交一篇按《郑州大学学报（工学版）》模板排版的 PDF 论文；本项目提供小组报告 + 5 份个人论文模板，个人论文由成员独立撰写。
 
 ## 8. 引用与免责声明
 
