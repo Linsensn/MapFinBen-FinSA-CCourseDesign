@@ -102,7 +102,7 @@ python demo.py
 - Gradio Demo：[`demo.py`](demo.py)，默认加载 `FinBERT+Focal seed42`，输出标签和三类置信度。
 - 课程论文：[`report/202315000822-刘欣然-课程论文.pdf`](<report/202315000822-刘欣然-课程论文.pdf>)
 - 小组报告：[`report/课程设计报告.md`](report/课程设计报告.md)
-- 5 份个人论文模板：[`report/individual_papers/`](report/individual_papers/README.md)
+- 5 份个人论文（模板 + DOCX/PDF 成品）：[`report/individual_papers/`](report/individual_papers/README.md)
 - 分工说明：[`report/分工与贡献.md`](report/分工与贡献.md)
 - 提交包：[`submission/课程设计-第03组/`](submission/课程设计-第03组/README.md)
 
@@ -112,13 +112,13 @@ python demo.py
 
 ```text
 configs/        base / svm / bert_ce / finbert_ce / finbert_focal
-data/           下载、数据卡、split、统计；raw/processed 不入 Git
+data/           数据卡、split、统计；raw/processed 不入 Git
 src/            prepare_data / preprocess / train_svm / train_transformer / evaluate_test / make_figures
 scripts/        只放本地生成论文/PPT/贡献记录/提交包的工具，不随提交包
 tests/          单元测试（pytest），不是数据的 test split
 results/        每组每 seed 的指标、预测、日志；模型权重不入 Git
 demo.py         Gradio 单文件推理入口
-report/         课程论文、小组报告、图表、5 份个人论文模板
+report/         课程论文、小组报告、图表、5 份个人论文（DOCX/PDF）
 ```
 
 ## 7. 课程要求对齐
