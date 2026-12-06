@@ -9,9 +9,9 @@
   python -m src.make_figures --figures-dir report/figures
 
 输出（report/figures/ 下，默认）：
-  01_length_distribution.png、02_label_distribution.png、03_svm_dev_confusion_matrix.png、
-  06_svm_dev_tuning.png、07_test_macro_f1.png、09_test_confusion_matrices.png、
-  10_train_eval_loss.png、11_dev_vs_test.png 等。
+  01–11 基础图：数据分布、SVM 混淆矩阵与调参、test 对比、loss 曲线等；
+  12–22 补充图：split 组成、长度箱线图、组大小、SVM 调参热力图、BERT 调参/混淆矩阵、
+  FinBERT 对照、Focal 调参、指标雷达图、McNemar 热力图、中性类误判方向。
 """
 
 from __future__ import annotations
@@ -330,6 +330,196 @@ def plot_dev_vs_test(results_root: Path, path: str | Path) -> Path | None:
     return save_fig(fig, path)
 
 
+def plot_split_composition(df: pd.DataFrame, path: str | Path) -> Path:
+    fig, axes = plt.subplots(1, 2, figsize=(12, 4.4))
+    colors = ["#d95f5f", "#8c8c8c", "#4c9f70"]
+    label_ct = pd.crosstab(df["split"], df["label_id"]).reindex(SPLITS)
+    label_share = label_ct.div(label_ct.sum(axis=1), axis=0)
+    bottom = np.zeros(len(label_share))
+    for i, name in enumerate(LABELS):
+        axes[0].bar(label_share.index, label_share[i], bottom=bottom, color=colors[i], label=name)
+        bottom += label_share[i].to_numpy()
+    axes[0].set_ylim(0, 1)
+    axes[0].set_ylabel("占比")
+    axes[0].set_title("各 split 的类别组成")
+    axes[0].legend(ncol=3, loc="upper center", bbox_to_anchor=(0.5, -0.12))
+
+    bucket_ct = pd.crosstab(df["split"], df["length_bucket"]).reindex(SPLITS)[["short", "medium", "long"]]
+    bucket_share = bucket_ct.div(bucket_ct.sum(axis=1), axis=0)
+    bottom = np.zeros(len(bucket_share))
+    for i, (key, name) in enumerate(zip(["short", "medium", "long"], ["短（≤10）", "中（11–20）", "长（≥21）"])):
+        axes[1].bar(bucket_share.index, bucket_share[key], bottom=bottom, color=["#4c72b0", "#dd8452", "#55a868"][i], label=name)
+        bottom += bucket_share[key].to_numpy()
+    axes[1].set_ylim(0, 1)
+    axes[1].set_ylabel("占比")
+    axes[1].set_title("各 split 的长度桶组成")
+    axes[1].legend(ncol=3, loc="upper center", bbox_to_anchor=(0.5, -0.12))
+    return save_fig(fig, path)
+
+
+def plot_length_by_label(df: pd.DataFrame, path: str | Path) -> Path:
+    fig, ax = plt.subplots(figsize=(7, 4.4))
+    sns.boxplot(
+        data=df,
+        x="label_id",
+        y="char_len",
+        hue="label_id",
+        palette=["#d95f5f", "#8c8c8c", "#4c9f70"],
+        showfliers=False,
+        legend=False,
+        ax=ax,
+    )
+    means = df.groupby("label_id")["char_len"].mean()
+    ax.scatter(means.index, means.values, color="black", marker="D", zorder=3, label="均值")
+    ax.set_xticks(range(3))
+    ax.set_xticklabels(LABELS)
+    ax.set_xlabel("真实标签")
+    ax.set_ylabel("字符数")
+    ax.set_title("不同类别的文本长度分布")
+    ax.legend()
+    return save_fig(fig, path)
+
+
+def plot_group_size_distribution(df: pd.DataFrame, path: str | Path) -> Path:
+    sizes = df.groupby("group_id").size().value_counts().sort_index()
+    fig, ax = plt.subplots(figsize=(7, 4.2))
+    ax.bar(sizes.index.astype(str), sizes.values, color="#4c72b0")
+    ax.set_yscale("log")
+    ax.set_xlabel("近重复组大小")
+    ax.set_ylabel("组数（log）")
+    ax.set_title("近重复组大小分布")
+    for x, y in zip(range(len(sizes)), sizes.values):
+        ax.text(x, y * 1.1, str(int(y)), ha="center", fontsize=8)
+    return save_fig(fig, path)
+
+
+def plot_svm_tuning_heatmap(tuning: pd.DataFrame, path: str | Path) -> Path:
+    fig, axes = plt.subplots(1, 2, figsize=(11, 4.2), sharey=True)
+    for ax, weight in zip(axes, ["none", "balanced"]):
+        sub = tuning[tuning["class_weight"] == weight]
+        pivot = sub.pivot_table(index="feature", columns="C", values="macro_f1")
+        sns.heatmap(pivot, annot=True, fmt=".3f", cmap="Blues", cbar=False, ax=ax)
+        ax.set_title(f"class_weight={weight}")
+        ax.set_xlabel("C")
+        ax.set_ylabel("特征")
+    fig.suptitle("SVM dev Macro-F1 调参网格", y=1.02)
+    return save_fig(fig, path)
+
+
+def plot_lr_tuning(tuning: pd.DataFrame, path: str | Path) -> Path:
+    table = tuning.sort_values("learning_rate")
+    fig, ax = plt.subplots(figsize=(6.8, 4.2))
+    ax.plot(table["learning_rate"], table["macro_f1"], marker="o", color="#4c72b0")
+    for x, y in zip(table["learning_rate"], table["macro_f1"]):
+        ax.annotate(f"{y:.3f}", (x, y), textcoords="offset points", xytext=(0, 8), ha="center", fontsize=8)
+    ax.set_xscale("log")
+    ax.set_xlabel("学习率")
+    ax.set_ylabel("dev Macro-F1")
+    ax.set_title("BERT-base 学习率调参")
+    return save_fig(fig, path)
+
+
+def plot_finbert_vs_bert_per_class(results_root: Path, path: str | Path) -> Path | None:
+    bert = load_json(results_root / "bert_ce" / "seed42" / "metrics_test.json")
+    fin = load_json(results_root / "finbert_ce" / "seed42" / "metrics_test.json")
+    if not bert or not fin:
+        return None
+    names = LABELS
+    x = np.arange(len(names))
+    width = 0.36
+    fig, ax = plt.subplots(figsize=(7.2, 4.2))
+    bert_f1 = [bert["per_class"][n]["f1"] for n in names]
+    fin_f1 = [fin["per_class"][n]["f1"] for n in names]
+    ax.bar(x - width / 2, bert_f1, width, label="BERT-base", color="#4c72b0")
+    ax.bar(x + width / 2, fin_f1, width, label="FinBERT", color="#55a868")
+    for i, (a, b) in enumerate(zip(bert_f1, fin_f1)):
+        ax.text(i - width / 2, a + 0.01, f"{a:.3f}", ha="center", fontsize=8)
+        ax.text(i + width / 2, b + 0.01, f"{b:.3f}", ha="center", fontsize=8)
+    ax.set_xticks(x)
+    ax.set_xticklabels(names)
+    ax.set_ylim(0, 1)
+    ax.set_ylabel("test F1")
+    ax.set_title("BERT 与 FinBERT 的各类别 F1（seed 42）")
+    ax.legend()
+    return save_fig(fig, path)
+
+
+def plot_focal_tuning(tuning: pd.DataFrame, path: str | Path) -> Path:
+    table = tuning.copy()
+    table["alpha"] = table["alpha"].replace({"none": "None"})
+    pivot = table.pivot_table(index="gamma", columns="alpha", values="macro_f1")
+    fig, ax = plt.subplots(figsize=(6.4, 4.0))
+    sns.heatmap(pivot, annot=True, fmt=".3f", cmap="YlGnBu", ax=ax)
+    ax.set_xlabel("alpha")
+    ax.set_ylabel("gamma")
+    ax.set_title("Focal Loss dev Macro-F1 调参")
+    return save_fig(fig, path)
+
+
+def plot_metric_radar(mean_df: pd.DataFrame, path: str | Path) -> Path:
+    metrics = ["accuracy_mean", "weighted_f1_mean", "macro_f1_mean", "neutral_f1_mean"]
+    metric_names = ["Accuracy", "Weighted-F1", "Macro-F1", "中性 F1"]
+    angles = np.linspace(0, 2 * np.pi, len(metrics), endpoint=False).tolist()
+    angles += angles[:1]
+    fig, ax = plt.subplots(figsize=(6.2, 6.2), subplot_kw={"polar": True})
+    colors = ["#4c72b0", "#dd8452", "#55a868", "#c44e52"]
+    for (_, row), color in zip(mean_df.iterrows(), colors):
+        values = [float(row[m]) for m in metrics]
+        values += values[:1]
+        ax.plot(angles, values, color=color, linewidth=1.8, label=EXP_NAMES.get(row["experiment"], row["experiment"]))
+        ax.fill(angles, values, color=color, alpha=0.08)
+    ax.set_xticks(angles[:-1])
+    ax.set_xticklabels(metric_names)
+    ax.set_ylim(0, 0.8)
+    ax.set_title("四组实验 test 指标雷达图")
+    ax.legend(loc="upper right", bbox_to_anchor=(1.25, 1.1))
+    return save_fig(fig, path)
+
+
+def plot_mcnemar_heatmap(results_root: Path, path: str | Path) -> Path | None:
+    csv_path = results_root / "test_mcnemar.csv"
+    if not csv_path.exists():
+        return None
+    table = pd.read_csv(csv_path, encoding="utf-8-sig")
+    experiments = ["svm", "bert_ce", "finbert_ce", "finbert_focal"]
+    names = [EXP_NAMES.get(e, e) for e in experiments]
+    matrix = np.ones((len(experiments), len(experiments)))
+    for _, row in table.iterrows():
+        i = experiments.index(row["model_a"])
+        j = experiments.index(row["model_b"])
+        matrix[i, j] = matrix[j, i] = float(row["p_value"])
+    fig, ax = plt.subplots(figsize=(6.2, 5.0))
+    sns.heatmap(matrix, annot=True, fmt=".3f", cmap="RdYlGn", vmin=0, vmax=1, xticklabels=names, yticklabels=names, ax=ax)
+    ax.set_title("McNemar 检验 p 值矩阵")
+    return save_fig(fig, path)
+
+
+def plot_neutral_error_breakdown(results_root: Path, path: str | Path) -> Path | None:
+    experiments = ["svm", "bert_ce", "finbert_ce", "finbert_focal"]
+    rows, names = [], []
+    for exp in experiments:
+        metrics = load_json(results_root / exp / "seed42" / "metrics_test.json")
+        if not metrics:
+            continue
+        row = np.asarray(metrics["confusion_matrix"])[1]
+        rows.append(row / row.sum())
+        names.append(EXP_NAMES.get(exp, exp))
+    if not rows:
+        return None
+    fig, ax = plt.subplots(figsize=(8, 4.0))
+    colors = ["#d95f5f", "#8c8c8c", "#4c9f70"]
+    left = np.zeros(len(rows))
+    for i, label in enumerate(LABELS):
+        values = np.array([r[i] for r in rows])
+        ax.barh(names, values, left=left, color=colors[i], label=f"判为{label}")
+        left += values
+    ax.set_xlim(0, 1)
+    ax.set_xlabel("真实中性样本的预测占比")
+    ax.set_title("中性类被误判的方向（seed 42）")
+    ax.legend(ncol=3, loc="lower center", bbox_to_anchor=(0.5, -0.28))
+    return save_fig(fig, path)
+
+
 def load_json(path: Path) -> dict | None:
     if not path.exists():
         print(f"[跳过] 找不到 {path}")
@@ -355,6 +545,9 @@ def main(argv: list[str] | None = None) -> int:
         df = pd.read_csv(data_path, encoding="utf-8-sig")
         print(plot_class_distribution(df, args.figures_dir / "01_dataset_class_distribution.png"))
         print(plot_length_hist(df, args.figures_dir / "02_dataset_length_hist.png"))
+        print(plot_split_composition(df, args.figures_dir / "12_split_composition.png"))
+        print(plot_length_by_label(df, args.figures_dir / "13_length_by_label.png"))
+        print(plot_group_size_distribution(df, args.figures_dir / "14_group_size_distribution.png"))
     else:
         print(f"[跳过] 找不到 {data_path}")
 
@@ -407,6 +600,7 @@ def main(argv: list[str] | None = None) -> int:
     if tuning_path.exists():
         tuning = pd.read_csv(tuning_path, encoding="utf-8-sig")
         print(plot_tuning(tuning, args.figures_dir / "06_svm_dev_tuning.png"))
+        print(plot_svm_tuning_heatmap(tuning, args.figures_dir / "15_svm_tuning_heatmap.png"))
 
     test_mean_path = args.results_root / "test_summary_mean.csv"
     if test_mean_path.exists():
@@ -424,6 +618,38 @@ def main(argv: list[str] | None = None) -> int:
         dev_test = plot_dev_vs_test(args.results_root, args.figures_dir / "11_dev_vs_test.png")
         if dev_test:
             print(dev_test)
+        radar = plot_metric_radar(mean_df, args.figures_dir / "20_metric_radar.png")
+        print(radar)
+        mcnemar = plot_mcnemar_heatmap(args.results_root, args.figures_dir / "21_mcnemar_heatmap.png")
+        if mcnemar:
+            print(mcnemar)
+        neutral = plot_neutral_error_breakdown(args.results_root, args.figures_dir / "22_neutral_error_breakdown.png")
+        if neutral:
+            print(neutral)
+
+    bert_tuning_path = args.results_root / "bert_ce" / "tuning" / "tuning_summary.csv"
+    if bert_tuning_path.exists():
+        bert_tuning = pd.read_csv(bert_tuning_path, encoding="utf-8-sig")
+        print(plot_lr_tuning(bert_tuning, args.figures_dir / "16_bert_lr_tuning.png"))
+
+    bert_dev = load_json(args.results_root / "bert_ce" / f"seed{args.seed}" / "metrics_dev.json")
+    if bert_dev is not None:
+        print(
+            plot_confusion_matrix(
+                bert_dev["confusion_matrix"],
+                args.figures_dir / "17_bert_dev_confusion_matrix.png",
+                title=f"BERT-base dev 混淆矩阵（seed {args.seed}）",
+            )
+        )
+
+    compare = plot_finbert_vs_bert_per_class(args.results_root, args.figures_dir / "18_finbert_vs_bert_per_class_f1.png")
+    if compare:
+        print(compare)
+
+    focal_tuning_path = args.results_root / "finbert_focal" / "tuning" / "tuning_summary.csv"
+    if focal_tuning_path.exists():
+        focal_tuning = pd.read_csv(focal_tuning_path, encoding="utf-8-sig")
+        print(plot_focal_tuning(focal_tuning, args.figures_dir / "19_focal_tuning_heatmap.png"))
 
     print(f"figures: {args.figures_dir}")
     print(f"tables:  {args.tables_dir}")
