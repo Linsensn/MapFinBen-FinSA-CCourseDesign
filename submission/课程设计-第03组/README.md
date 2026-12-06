@@ -42,7 +42,9 @@ McNemar：②vs③ p=0.0346（显著），③vs④ p=0.396（不显著）。
 
 ```powershell
 # 在“源代码”目录下
-python data/download.py
+git clone https://github.com/HgITSE/MapFinBen.git
+Copy-Item MapFinBen\data\MapFinSA\MapFinSA_train.json data\raw\
+Copy-Item MapFinBen\data\MapFinSA\MapFinSA_valid.json data\raw\
 python -m src.prepare_data --force
 python -m src.train_svm --config configs/svm.yaml --seeds 42 43 44 --tune-seed 42 --force
 python -m src.train_transformer --config configs/bert_ce.yaml --mode tune_recipe --force

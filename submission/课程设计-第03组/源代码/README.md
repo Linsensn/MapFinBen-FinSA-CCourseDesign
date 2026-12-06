@@ -37,8 +37,10 @@ D:\Anaconda\Anaconda3\envs\nlp-exp3\python.exe -m venv --system-site-packages .v
 ## 3. 复现流程
 
 ```powershell
-# 1) 下载原始数据并重建中文子集、长度分桶和 split
-python data/download.py
+# 1) 从官方仓库获取原始数据（官方 test 未公开）
+git clone https://github.com/HgITSE/MapFinBen.git
+Copy-Item MapFinBen\data\MapFinSA\MapFinSA_train.json data\raw\
+Copy-Item MapFinBen\data\MapFinSA\MapFinSA_valid.json data\raw\
 python -m src.prepare_data --force
 
 # 2) 数据完整性与长度分层检查

@@ -33,12 +33,11 @@
 
 原始数据是多语种混合：中文、日语、希腊语、拉丁语系（英/西/葡/印尼语）。中文子集是**股吧/论坛短文本**，不是财报或新闻长文本。
 
-## 两个脚本的分工
+## 数据来源与处理
 
-- `data/download.py`：只负责从 GitHub 下载 `MapFinSA_train.json` / `MapFinSA_valid.json`，并校验 SHA-256。它不提取中文、不去重、不切分。
-- `src/prepare_data.py`：负责中文过滤、标签映射、完全重复/近重复分组和 70/15/15 划分，生成 `data/processed/`、`data/splits/`、`data/stats/` 和 `data/data_card.*`。
+原始数据来自官方仓库 <https://github.com/HgITSE/MapFinBen> 的 `data/MapFinSA/`，只包含公开的 `MapFinSA_train.json` 和 `MapFinSA_valid.json`；官方 test（1,200 条）不在仓库中公开。把这两个文件放到 `data/raw/` 后，由 `src/prepare_data.py` 负责中文过滤、标签映射、完全重复/近重复分组和 70/15/15 划分，生成 `data/processed/`、`data/splits/`、`data/stats/` 和 `data/data_card.*`。
 
-所以“拆分 train/dev/test”是在代码里做的，不是下载脚本做的；原始数据文件不会被改写。
+所以“拆分 train/dev/test”是在代码里做的；原始 JSON 不会被改写。
 
 ## 中文子集处理
 
@@ -50,11 +49,13 @@
 6. 长度分桶：短 ≤10 字、中 11–20 字、长 ≥21 字；组内长度取中位字符数，整组不拆。
 7. 划分：合并公开 train+valid 后，在 `(label_id, length_bucket)` 的每个单元格内按近重复组做 70/15/15，固定 seed=42；这是**本地课程设计协议**，不与 CCL 2026 榜单直接比较。清洗后最终 3,675 条：train 2,578 / dev 550 / test 547；短/中/长比例约为 28.8% / 36.8% / 34.4%，三个 split 接近。
 
-## 下载与重建
+## 获取与重建
 
 ```powershell
 # 在仓库根目录
-python data/download.py
+git clone https://github.com/HgITSE/MapFinBen.git
+Copy-Item MapFinBen\data\MapFinSA\MapFinSA_train.json data\raw\
+Copy-Item MapFinBen\data\MapFinSA\MapFinSA_valid.json data\raw\
 python -m src.prepare_data --force
 ```
 

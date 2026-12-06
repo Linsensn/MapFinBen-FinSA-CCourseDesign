@@ -260,7 +260,40 @@ def build() -> Presentation:
         7,
     )
 
-    # 第 8 页：结论与局限
+    # 第 8 页：五人分工
+    add_table_slide(
+        prs,
+        "五人分工：每人一个可独立验收的模块",
+        ["成员", "分工", "占比"],
+        [
+            ["赵佩瑶", "数据与预处理", "22%"],
+            ["刘欣然", "SVM 基线", "14%"],
+            ["赵佩瑶", "BERT-base", "18%"],
+            ["赵晓萱", "FinBERT + Focal Loss", "24%"],
+            ["赵佩瑶", "评测 / 可视化 / Demo / 文档", "22%"],
+        ],
+        8,
+    )
+
+    # 第 9 页：调参与稳定性
+    add_image_slide(
+        prs,
+        "调参与稳定性：先在 dev 上选，再冻结 recipe",
+        FIG_DIR / "15_svm_tuning_heatmap.png",
+        "SVM 比较 char/word、C 与 class_weight；BERT 比较学习率后固定 5e-5、4 epochs，FinBERT/Focal 共用同一 recipe。",
+        9,
+    )
+
+    # 第 10 页：中性类误判
+    add_image_slide(
+        prs,
+        "中性类被误判的方向：Focal 保留最多，但仍未解决",
+        FIG_DIR / "22_neutral_error_breakdown.png",
+        "SVM 几乎把中性推向两极；BERT/FinBERT 把更多中性留在中性；Focal 的中性保留比例最高，但仍有约三分之二被误判。",
+        10,
+    )
+
+    # 第 11 页：结论与局限
     slide = prs.slides.add_slide(prs.slide_layouts[6])
     add_title_bar(slide, "结论与局限")
     add_bullets(
@@ -273,9 +306,9 @@ def build() -> Presentation:
             ("后续", "扩大评估集/交叉验证、更多 seed、类别重采样、阈值调整、领域继续预训练"),
         ],
     )
-    add_footer(slide, 8)
+    add_footer(slide, 11)
 
-    # 第 9 页：致谢
+    # 第 12 页：致谢
     slide = prs.slides.add_slide(prs.slide_layouts[6])
     bg = slide.background.fill
     bg.solid()
@@ -297,7 +330,7 @@ def build() -> Presentation:
     r.font.size = Pt(18)
     r.font.color.rgb = RGBColor(230, 240, 250)
     r.font.name = "微软雅黑"
-    add_footer(slide, 9)
+    add_footer(slide, 12)
 
     return prs
 

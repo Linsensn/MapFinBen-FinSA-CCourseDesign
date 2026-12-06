@@ -64,7 +64,6 @@ def main() -> int:
     copy_file("requirements.txt")
     copy_file("demo.py")
     copy_file("data/README.md")
-    copy_file("data/download.py")
     copy_file("data/data_card.md")
     copy_file("data/data_card.json")
     copy_file("data/splits/zh_group_split_seed42.json")
@@ -85,6 +84,18 @@ def main() -> int:
     for name in ["课程设计-第03组-汇报PPT.pptx", "课程设计-第03组-成员贡献记录.xlsx"]:
         p = DEST / name
         print(f"[{'ok' if p.exists() else 'missing'}] {p.relative_to(DEST)}")
+
+    # 个人论文成品（DOCX + PDF）放到提交包根目录，方便按人收取
+    papers_src = REPO_ROOT / "report" / "individual_papers" / "成品"
+    if papers_src.exists():
+        papers_dst = DEST / "个人论文"
+        if papers_dst.exists():
+            shutil.rmtree(papers_dst)
+        papers_dst.mkdir(parents=True, exist_ok=True)
+        for suffix in ("*.docx", "*.pdf"):
+            for path in sorted(papers_src.glob(suffix)):
+                shutil.copy2(path, papers_dst / path.name)
+        print(f"[copy] 个人论文 -> {papers_dst.relative_to(DEST)}")
 
     print(f"submission ready: {DEST}")
     return 0
