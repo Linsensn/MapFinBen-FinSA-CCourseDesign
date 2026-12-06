@@ -447,7 +447,7 @@ def main(argv: list[str] | None = None) -> int:
     )
     print(table.to_string(index=False))
     print(f"\n结果目录：{root}")
-    print("test 还没有评估，M3 之前一直锁着。")
+    print("test 还没有评估，等所有实验调好后再统一评测。")
     return 0
 
 
