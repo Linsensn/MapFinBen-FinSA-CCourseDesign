@@ -48,9 +48,9 @@ TEACHER = "指导教师：周丽娟"
 
 PAPERS = [
     {
-        "file": "202315000847-赵佩瑶-数据与预处理",
-        "author": "赵佩瑶",
-        "sid": "202315000847",
+        "file": "202315000843-张晴-数据与预处理",
+        "author": "张晴",
+        "sid": "202315000843",
         "title": "面向中文金融情感分析的股吧短文本清洗与长度分层划分",
         "subtitle": "——以 MapFinSA 中文子集为例",
         "keywords": "中文金融情感分析；MapFinSA；数据清洗；近重复；长度分层",
@@ -117,9 +117,9 @@ PAPERS = [
         "focus": "finbert",
     },
     {
-        "file": "202315000847-赵佩瑶-评测与系统",
-        "author": "赵佩瑶",
-        "sid": "202315000847",
+        "file": "202315000835-席世佳-评测与系统",
+        "author": "席世佳",
+        "sid": "202315000835",
         "title": "中文金融情感分析的统一评测、统计检验与可复现系统",
         "subtitle": "——Macro-F1、Bootstrap、McNemar 与 Gradio Demo",
         "keywords": "评测协议；Macro-F1；Bootstrap；McNemar；可复现；Gradio",
@@ -603,9 +603,10 @@ def add_focus(doc: Document, kind: str) -> None:
 def add_contribution(doc: Document, kind: str) -> None:
     add_h1(doc, "7  个人贡献")
     texts = {
-        "data": "本人负责数据下载与校验、中文过滤、标签映射、长度分桶、完全重复与近重复分组、"
-                "按类别×长度桶的 70/15/15 划分，以及数据卡和统计表；对应脚本为 data/download.py、"
-                "src/preprocess.py、src/prepare_data.py，产出 data/data_card.md、"
+        "data": "本人负责数据获取与校验、中文过滤、标签映射、长度分桶、完全重复与近重复分组、"
+                "按类别×长度桶的 70/15/15 划分，以及数据卡和统计表；数据从官方 GitHub 仓库"
+                "（https://github.com/HgITSE/MapFinBen）的 MapFinSA train/valid 文件获取；"
+                "对应脚本为 src/preprocess.py、src/prepare_data.py，产出 data/data_card.md、"
                 "data/splits/zh_group_split_seed42.json 和长度分桶统计表。",
         "svm": "本人负责 SVM+TF-IDF 基线：char/word 特征比较、LinearSVC 与概率校准、C 与 class_weight "
                "的 dev 调参、3 seeds 训练，以及 SVM 混淆矩阵和中性类错误分析；对应 src/train_svm.py、"
