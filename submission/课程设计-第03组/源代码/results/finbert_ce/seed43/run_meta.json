@@ -11,8 +11,8 @@
   "max_len": 96,
   "n_train": 2578,
   "n_dev": 550,
-  "elapsed_sec": 76.4,
+  "elapsed_sec": 56.7,
   "test_evaluated": false,
-  "git_commit": "39d8074",
-  "generated_at_utc": "2026-12-02T03:35:49+00:00"
+  "git_commit": "6d6ff8f",
+  "generated_at_utc": "2026-12-06T08:04:25+00:00"
 }

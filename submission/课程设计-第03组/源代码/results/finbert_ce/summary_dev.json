@@ -32,7 +32,7 @@
       "accuracy": 0.6272727272727273,
       "neutral_f1": 0.30701754385964913,
       "neutral_recall": 0.28688524590163933,
-      "elapsed_sec": 77.6
+      "elapsed_sec": 56.3
     },
     {
       "experiment": "finbert_ce",
@@ -48,7 +48,7 @@
       "accuracy": 0.64,
       "neutral_f1": 0.3148148148148148,
       "neutral_recall": 0.2786885245901639,
-      "elapsed_sec": 76.4
+      "elapsed_sec": 56.7
     },
     {
       "experiment": "finbert_ce",
@@ -64,7 +64,7 @@
       "accuracy": 0.6527272727272727,
       "neutral_f1": 0.36792452830188677,
       "neutral_recall": 0.319672131147541,
-      "elapsed_sec": 77.8
+      "elapsed_sec": 56.6
     }
   ]
 }

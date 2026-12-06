@@ -1,6 +1,6 @@
 {
-  "locked_at_utc": "2026-12-02T03:55:08+00:00",
-  "git_commit": "39d8074",
+  "locked_at_utc": "2026-12-06T08:34:06+00:00",
+  "git_commit": "6d6ff8f",
   "experiments": [
     "svm",
     "bert_ce",
@@ -19,24 +19,24 @@
       "macro_f1_mean": 0.5085469381940052,
       "macro_f1_std": 0.0030617776270905348,
       "weighted_f1_mean": 0.5650064297925158,
-      "accuracy_mean": 0.6087751371115173,
+      "accuracy_mean": 0.6087751371115174,
       "neutral_f1_mean": 0.16815305371596764,
       "neutral_recall_mean": 0.10382513661202186
     },
     {
       "experiment": "bert_ce",
-      "macro_f1_mean": 0.558184735116135,
+      "macro_f1_mean": 0.5581847351161349,
       "macro_f1_std": 0.01619723169690945,
       "weighted_f1_mean": 0.6002734831614748,
-      "accuracy_mean": 0.61121267519805,
-      "neutral_f1_mean": 0.3053603180765325,
+      "accuracy_mean": 0.6112126751980499,
+      "neutral_f1_mean": 0.3053603180765326,
       "neutral_recall_mean": 0.2677595628415301
     },
     {
       "experiment": "finbert_ce",
       "macro_f1_mean": 0.569756001498792,
       "macro_f1_std": 0.019912682048082036,
-      "weighted_f1_mean": 0.6136958204740932,
+      "weighted_f1_mean": 0.6136958204740933,
       "accuracy_mean": 0.623400365630713,
       "neutral_f1_mean": 0.30577649563843673,
       "neutral_recall_mean": 0.273224043715847
@@ -46,10 +46,10 @@
       "macro_f1_mean": 0.5741103382461752,
       "macro_f1_std": 0.008154772907394322,
       "weighted_f1_mean": 0.6132340973455049,
-      "accuracy_mean": 0.6209628275441803,
+      "accuracy_mean": 0.6209628275441804,
       "neutral_f1_mean": 0.33905426272437716,
       "neutral_recall_mean": 0.3060109289617486
     }
   ],
-  "force_reason": null
+  "force_reason": "环境重建后统一重跑"
 }
